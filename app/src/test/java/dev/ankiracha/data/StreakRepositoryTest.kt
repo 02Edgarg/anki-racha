@@ -1,0 +1,156 @@
+package dev.ankiracha.data
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import app.cash.turbine.test
+import dev.ankiracha.data.db.AppDatabase
+import dev.ankiracha.data.db.DaySource
+import dev.ankiracha.data.db.DayUpdate
+import dev.ankiracha.data.db.StreakDao
+import dev.ankiracha.domain.DayOutcome
+import dev.ankiracha.domain.EventType
+import dev.ankiracha.domain.FlameState
+import dev.ankiracha.domain.Motivo
+import dev.ankiracha.domain.Rules
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** Room + motor de punta a punta, con base en memoria y reloj falso. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class StreakRepositoryTest {
+
+    private val zone: ZoneId = ZoneId.of("America/Mexico_City")
+    private val dayOne: LocalDate = LocalDate.of(2026, 10, 1)
+    private fun day(n: Int): LocalDate = dayOne.plusDays(n - 1L)
+
+    /** Reloj que se puede mover entre llamadas. */
+    private var now: Instant = noon(1)
+    private fun noon(n: Int): Instant = day(n).atTime(12, 0).atZone(zone).toInstant()
+
+    private var rules = Rules()
+    private lateinit var db: AppDatabase
+    private lateinit var dao: StreakDao
+    private lateinit var repo: StreakRepository
+
+    @Before fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
+            .allowMainThreadQueries()
+            .build()
+        dao = db.streakDao()
+        repo = StreakRepository(dao, { Clock.fixed(now, zone) }, { rules })
+    }
+
+    @After fun tearDown() = db.close()
+
+    private suspend fun studyOn(vararg days: Int, complete: Boolean = false, source: Int = DaySource.API) =
+        repo.record(days.map { DayUpdate(day(it), source, studied = true, complete = complete, cardsDone = 20) })
+
+    @Test fun fusionNuncaQuitaEstudio() = runTest {
+        repo.record(listOf(DayUpdate(day(1), DaySource.API, studied = true, cardsDone = 30, pending = 106)))
+        repo.record(listOf(DayUpdate(day(1), DaySource.MUESTREO, studied = false, cardsDone = 5, pending = 64)))
+        val r = dao.day(day(1))!!
+        assertTrue(r.studied)
+        assertEquals(30, r.cardsDone)
+        assertEquals(DaySource.API or DaySource.MUESTREO, r.sources)
+        assertEquals(106, r.pendingMax)
+        assertEquals(64, r.pendingMin)
+        assertEquals(64, r.pendingLast)
+    }
+
+    @Test fun recalculoGuardaDiasCerradosIncluidosLosQueNoTenianRegistro() = runTest {
+        studyOn(1, 2, 3, 4, 5)
+        now = noon(8)
+        val out = repo.recompute()
+        assertEquals(FlameState.SIN_RACHA, out.result.state.flame)
+        assertEquals(DayOutcome.CONGELADO, dao.day(day(6))!!.outcome)
+        assertEquals(DayOutcome.SIN_ESTUDIO, dao.day(day(7))!!.outcome)
+        assertEquals(day(7), dao.lastClosedDay())
+        assertNull(dao.day(day(8)))
+    }
+
+    @Test fun recalcularDosVecesNoDuplicaEventos() = runTest {
+        studyOn(1, 2, 3, 4, 5)
+        now = noon(7)
+        val first = repo.recompute()
+        assertTrue(first.newEvents.isNotEmpty())
+        val countAfterFirst = dao.allEvents().size
+
+        val second = repo.recompute()
+        assertTrue(second.newEvents.isEmpty())
+        assertEquals(countAfterFirst, dao.allEvents().size)
+        assertEquals(first.result.state, second.result.state)
+    }
+
+    @Test fun correccionDeDiaCongeladoDevuelveElCongelador() = runTest {
+        studyOn(1, 2, 3, 4, 5)
+        now = noon(7)
+        val before = repo.recompute()
+        assertEquals(0, before.result.state.freezers)
+        assertEquals(FlameState.CONGELADA, before.result.state.flame)
+
+        // Llega la sincronización: el día 6 sí se estudió.
+        studyOn(6)
+        val after = repo.recompute()
+        assertEquals(6, after.result.state.streak)
+        assertEquals(1, after.result.state.freezers)
+        assertEquals(DayOutcome.ESTUDIADO, dao.day(day(6))!!.outcome)
+        val correction = after.newEvents.single { it.type == EventType.CORRECCION }
+        assertEquals(Motivo.CORRECCION_SYNC, correction.motivo)
+
+        // Y es idempotente: otro recálculo no vuelve a corregir.
+        assertTrue(repo.recompute().newEvents.isEmpty())
+    }
+
+    @Test fun relojHaciaAtrasNoReabreDias() = runTest {
+        studyOn(1, 2, 3)
+        now = noon(5)
+        repo.recompute()
+        assertEquals(day(4), dao.lastClosedDay())
+
+        now = noon(2) // alguien movió la fecha del teléfono
+        assertEquals(day(5), repo.currentDay())
+        val r = repo.recompute()
+        assertEquals(day(5), r.result.state.today)
+        assertEquals(DayOutcome.SIN_ESTUDIO, dao.day(day(4))!!.outcome)
+    }
+
+    @Test fun importacionArrancaSinCongeladores() = runTest {
+        rules = Rules(freezerAwardsStart = day(13))
+        studyOn(*(1..12).toList().toIntArray(), source = DaySource.IMPORTACION)
+        now = noon(13)
+        val r = repo.recompute()
+        assertEquals(12, r.result.state.streak)
+        assertEquals(0, r.result.state.freezers)
+    }
+
+    @Test fun restablecerBorraTodo() = runTest {
+        studyOn(1, 2, 3, 4, 5)
+        now = noon(7)
+        repo.recompute()
+        repo.reset()
+        assertTrue(dao.allDays().isEmpty())
+        assertTrue(dao.allEvents().isEmpty())
+    }
+
+    @Test fun observarDiasEmiteCambios() = runTest {
+        dao.observeDays().test {
+            assertTrue(awaitItem().isEmpty())
+            studyOn(1)
+            assertEquals(listOf(day(1)), awaitItem().map { it.date })
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+}
