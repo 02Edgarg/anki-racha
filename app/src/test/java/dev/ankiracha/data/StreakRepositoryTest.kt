@@ -153,4 +153,28 @@ class StreakRepositoryTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    // ---------- Pantalla de toque (Fase 4) ----------
+
+    @Test fun eventosSinVerPrimerToqueSoloHoyYLuegoSoloLosNuevos() = runTest {
+        studyOn(1, 2, 3, 4, 5)          // hito del día 5
+        now = noon(10)
+        studyOn(10)                     // días 6–9 sin estudio: congelado y racha rota
+        repo.recompute()
+
+        val first = repo.unseenEvents(afterId = null, today = day(10))
+        assertTrue(first.events.isEmpty())       // nada es de hoy: no se repite el historial
+        assertEquals(dao.maxEventId(), first.lastId)
+
+        studyOn(10, complete = true)             // terminar todo hoy → congelador
+        repo.recompute()
+        val next = repo.unseenEvents(afterId = first.lastId, today = day(10))
+        assertEquals(listOf(EventType.CONGELADOR_GANADO), next.events.map { it.type })
+        assertEquals(Motivo.TERMINAR_TODO, next.events.single().motivo)
+        assertEquals(dao.maxEventId(), next.lastId)
+
+        val none = repo.unseenEvents(afterId = next.lastId, today = day(10))
+        assertTrue(none.events.isEmpty())
+        assertEquals(next.lastId, none.lastId)
+    }
 }

@@ -72,6 +72,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.lottie.compose)
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)

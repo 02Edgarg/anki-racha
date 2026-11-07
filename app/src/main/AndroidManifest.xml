@@ -35,7 +35,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Toque del widget: invisible en la Fase 3, pantalla de toque en la Fase 4. -->
+        <!-- Pantalla de toque del widget (Fase 4). -->
         <activity
             android:name=".ui.TapActivity"
             android:excludeFromRecents="true"

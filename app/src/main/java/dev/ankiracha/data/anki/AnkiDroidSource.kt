@@ -7,9 +7,11 @@ import android.content.pm.ProviderInfo
 import android.database.Cursor
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
@@ -90,24 +92,38 @@ class AnkiDroidSource(
 
     /**
      * Corre una consulta en [io] y traduce los fallos a [AnkiUnavailableException].
-     * `null` del ContentResolver = proveedor apagado o no instalado.
+     * `null` del ContentResolver = proveedor apagado, no instalado o AnkiDroid sin arrancar.
+     *
+     * Con AnkiDroid cerrado, la primera consulta puede devolver `null` o fallar mientras su
+     * proceso arranca (en One UI pasa siempre). Si la revisión barata dice que todo está bien,
+     * se reintenta tras [RETRY_DELAYS_MS]: la primera consulta ya despertó a AnkiDroid.
      */
     private suspend fun read(block: (android.content.ContentResolver) -> Cursor?): Cursor =
         withContext(io) {
-            val cursor = try {
-                block(context.contentResolver)
-            } catch (e: SecurityException) {
-                throw AnkiUnavailableException(AnkiStatus.NO_PERMISSION, e)
-            } catch (e: SearchRejectedException) {
-                throw e
-            } catch (e: IllegalArgumentException) {
-                // Ocurre si el proveedor desaparece entre la revisión y la consulta.
-                throw AnkiUnavailableException(status().notOkOr(AnkiStatus.UNAVAILABLE), e)
-            } catch (e: RuntimeException) {
-                // DeadObjectException envuelta, AnkiDroid cerrándose, etc.
-                throw AnkiUnavailableException(status().notOkOr(AnkiStatus.UNAVAILABLE), e)
+            var last: Throwable? = null
+            for ((attempt, wait) in RETRY_DELAYS_MS.withIndex()) {
+                if (wait > 0) delay(wait)
+                val cursor = try {
+                    block(context.contentResolver)
+                } catch (e: SecurityException) {
+                    throw AnkiUnavailableException(AnkiStatus.NO_PERMISSION, e)
+                } catch (e: SearchRejectedException) {
+                    throw e
+                } catch (e: RuntimeException) {
+                    // Proveedor que desaparece, DeadObjectException envuelta, AnkiDroid arrancando…
+                    last = e
+                    null
+                }
+                if (cursor != null) {
+                    if (attempt > 0) Log.i(TAG, "AnkiDroid respondió al intento ${attempt + 1}")
+                    return@withContext cursor
+                }
+                val status = status()
+                Log.w(TAG, "Consulta sin respuesta (intento ${attempt + 1}, estado $status)", last)
+                // Instalado, API activa y con permiso: es transitorio, vale la pena reintentar.
+                if (status != AnkiStatus.OK) throw AnkiUnavailableException(status, last)
             }
-            cursor ?: throw AnkiUnavailableException(status().notOkOr(AnkiStatus.UNAVAILABLE))
+            throw AnkiUnavailableException(AnkiStatus.UNAVAILABLE, last)
         }
 
     private fun AnkiStatus.notOkOr(fallback: AnkiStatus) = if (this == AnkiStatus.OK) fallback else this
@@ -131,4 +147,10 @@ class AnkiDroidSource(
             @Suppress("DEPRECATION")
             pm.resolveContentProvider(AnkiContract.AUTHORITY, 0)
         }
+
+    private companion object {
+        const val TAG = "AnkiDroidSource"
+        /** Espera antes de cada intento: inmediato, y dos reintentos mientras AnkiDroid arranca. */
+        val RETRY_DELAYS_MS = longArrayOf(0, 500, 1500)
+    }
 }

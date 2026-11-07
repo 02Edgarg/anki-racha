@@ -38,6 +38,14 @@ data class Settings(
     val lastStatus: AnkiStatus? = null,
     val lastSyncAtMs: Long? = null,
     val lastPending: Int? = null,
+
+    // ---- Pantalla de toque (Fase 4): lo último que ya celebró ----
+    /** Día de Anki del último toque con datos. */
+    val tapSeenDay: LocalDate? = null,
+    val tapSeenStudied: Boolean = false,
+    val tapSeenComplete: Boolean = false,
+    /** Último `streak_events.id` mostrado; `null` = nunca se ha tocado el widget. */
+    val tapSeenEventId: Long? = null,
 ) {
     /** Reglas para el motor. Los valores fuera de rango (datos dañados) se ajustan en vez de fallar. */
     fun toRules() = Rules(

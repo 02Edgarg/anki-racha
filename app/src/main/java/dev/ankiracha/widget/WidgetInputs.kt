@@ -26,6 +26,8 @@ object WidgetInputs {
         val state = snapshot?.state
         val problem = when {
             !settings.onboarded -> WidgetProblem("Abre Anki Racha", "Toca para configurarla")
+            // "No respondió" es transitorio (AnkiDroid cerrado): si hay datos, se muestran.
+            settings.lastStatus == AnkiStatus.UNAVAILABLE && state != null -> null
             settings.lastStatus != null && settings.lastStatus != AnkiStatus.OK ->
                 StatusText.problem(settings.lastStatus)?.let { WidgetProblem(it.title) }
             state == null -> WidgetProblem("Sin datos todavía", "Toca para sincronizar")

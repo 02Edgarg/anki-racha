@@ -53,11 +53,21 @@ class WidgetInputsTest {
         mapOf(
             AnkiStatus.NOT_INSTALLED to "Instala AnkiDroid",
             AnkiStatus.NO_PERMISSION to "Permite leer tus mazos",
-            AnkiStatus.UNAVAILABLE to "AnkiDroid no respondió",
         ).forEach { (status, title) ->
             val input = WidgetInputs.from(ok.copy(lastStatus = status), snapshot(), today)
             assertEquals(title, input.problem!!.title)
         }
+    }
+
+    @Test fun `AnkiDroid sin responder con datos guardados muestra la racha`() {
+        val input = WidgetInputs.from(ok.copy(lastStatus = AnkiStatus.UNAVAILABLE), snapshot(), today)
+        assertNull(input.problem)
+        assertEquals(snapshot().state, input.state)
+    }
+
+    @Test fun `AnkiDroid sin responder y sin datos es error`() {
+        val input = WidgetInputs.from(ok.copy(lastStatus = AnkiStatus.UNAVAILABLE, lastSyncAtMs = null), null, today)
+        assertEquals("AnkiDroid no respondió", input.problem!!.title)
     }
 
     @Test fun `onboarding hecho pero sin sincronizacion correcta`() {

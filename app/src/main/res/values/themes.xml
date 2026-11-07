@@ -7,8 +7,8 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <!-- Toque del widget (Fase 3): invisible, solo decide a dónde ir. La Fase 4 le pone pantalla. -->
-    <style name="Theme.AnkiRacha.Tap" parent="android:Theme.Translucent.NoTitleBar">
-        <item name="android:windowAnimationStyle">@null</item>
+    <!-- Pantalla de toque (Fase 4): opaca, del color de fondo para que no destelle al abrir. -->
+    <style name="Theme.AnkiRacha.Tap" parent="Theme.AnkiRacha">
+        <item name="android:windowAnimationStyle">@android:style/Animation.Activity</item>
     </style>
 </resources>

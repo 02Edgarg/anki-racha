@@ -73,6 +73,22 @@ class StreakRepository(
         )
     }
 
+    /**
+     * Eventos que la pantalla de toque todavía no muestra y el id hasta donde llegan.
+     * Con [afterId] `null` (primer toque) no repite el historial: devuelve solo los de [today].
+     */
+    suspend fun unseenEvents(afterId: Long?, today: LocalDate): UnseenEvents {
+        val rows = dao.eventsAfter(afterId ?: 0)
+        val lastId = rows.maxOfOrNull { it.id } ?: afterId ?: dao.maxEventId()
+        val events = rows
+            .filter { afterId != null || it.date == today }
+            .map { it.toDomain() }
+        return UnseenEvents(events, lastId)
+    }
+
     /** "Restablecer datos" en Ajustes. */
     suspend fun reset() = mutex.withLock { dao.clearAll() }
 }
+
+/** Eventos sin mostrar en la pantalla de toque y el último id leído (para marcarlos como vistos). */
+data class UnseenEvents(val events: List<dev.ankiracha.domain.StreakEvent>, val lastId: Long)

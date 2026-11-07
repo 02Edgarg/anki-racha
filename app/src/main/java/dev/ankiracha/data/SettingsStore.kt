@@ -53,6 +53,10 @@ class SettingsStore(context: Context) : SettingsRepo {
         val LAST_STATUS = stringPreferencesKey("last_status")
         val LAST_SYNC_AT = longPreferencesKey("last_sync_at_ms")
         val LAST_PENDING = intPreferencesKey("last_pending")
+        val TAP_DAY = longPreferencesKey("tap_seen_epoch_day")
+        val TAP_STUDIED = booleanPreferencesKey("tap_seen_studied")
+        val TAP_COMPLETE = booleanPreferencesKey("tap_seen_complete")
+        val TAP_EVENT = longPreferencesKey("tap_seen_event_id")
     }
 
     private fun Preferences.toSettings(): Settings {
@@ -79,6 +83,10 @@ class SettingsStore(context: Context) : SettingsRepo {
             lastStatus = this[K.LAST_STATUS]?.let { name -> AnkiStatus.entries.firstOrNull { it.name == name } },
             lastSyncAtMs = this[K.LAST_SYNC_AT],
             lastPending = this[K.LAST_PENDING],
+            tapSeenDay = this[K.TAP_DAY]?.let(LocalDate::ofEpochDay),
+            tapSeenStudied = this[K.TAP_STUDIED] ?: false,
+            tapSeenComplete = this[K.TAP_COMPLETE] ?: false,
+            tapSeenEventId = this[K.TAP_EVENT],
         )
     }
 
@@ -98,6 +106,10 @@ class SettingsStore(context: Context) : SettingsRepo {
         setOrRemove(K.LAST_STATUS, s.lastStatus?.name)
         setOrRemove(K.LAST_SYNC_AT, s.lastSyncAtMs)
         setOrRemove(K.LAST_PENDING, s.lastPending)
+        setOrRemove(K.TAP_DAY, s.tapSeenDay?.toEpochDay())
+        this[K.TAP_STUDIED] = s.tapSeenStudied
+        this[K.TAP_COMPLETE] = s.tapSeenComplete
+        setOrRemove(K.TAP_EVENT, s.tapSeenEventId)
     }
 
     private fun <T> MutablePreferences.setOrRemove(key: Preferences.Key<T>, value: T?) {

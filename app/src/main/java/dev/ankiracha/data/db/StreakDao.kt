@@ -53,6 +53,13 @@ abstract class StreakDao {
     @Query("SELECT * FROM streak_events ORDER BY date, id")
     abstract suspend fun allEvents(): List<StreakEventEntity>
 
+    /** Eventos guardados después de [afterId] (pantalla de toque: lo que no ha visto). */
+    @Query("SELECT * FROM streak_events WHERE id > :afterId ORDER BY id")
+    abstract suspend fun eventsAfter(afterId: Long): List<StreakEventEntity>
+
+    @Query("SELECT COALESCE(MAX(id), 0) FROM streak_events")
+    abstract suspend fun maxEventId(): Long
+
     @Query("SELECT * FROM streak_events ORDER BY date DESC, id DESC LIMIT :limit")
     abstract fun observeRecentEvents(limit: Int): Flow<List<StreakEventEntity>>
 
