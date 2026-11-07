@@ -5,6 +5,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import dev.ankiracha.container
 import dev.ankiracha.data.AnkiSync
+import dev.ankiracha.widget.WidgetUpdater
 
 /**
  * Muestreo: lee AnkiDroid y recalcula. Corre cada 15 min y también como sincronización
@@ -19,7 +20,7 @@ class SampleWorker(context: Context, params: WorkerParameters) : CoroutineWorker
             ?.let { name -> AnkiSync.Trigger.entries.firstOrNull { it.name == name } }
             ?: AnkiSync.Trigger.PERIODICO
         c.sync.sync(trigger)
-        // Fase 3: actualizar el widget aquí.
+        WidgetUpdater.update(applicationContext)
         return Result.success()
     }
 }
@@ -35,7 +36,7 @@ class DayCloseWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val s = c.settings.current()
         if (!s.onboarded) return Result.success()
         c.sync.sync(AnkiSync.Trigger.CORTE)
-        // Fase 3: actualizar el widget aquí.
+        WidgetUpdater.update(applicationContext)
         WorkScheduler.scheduleDayClose(applicationContext, s.rolloverHour)
         return Result.success()
     }

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Flama del widget. ViewFlipper avanza un cuadro cada 250 ms (sección 6); si el lanzador no
+  anima, se queda en el primero, que se ve bien solo. Los estados estáticos (sin racha, error)
+  ocultan el ViewFlipper y usan flame_static. WidgetRenderer pone las imágenes de cada cuadro.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="56dp"
+    android:layout_height="56dp">
+
+    <ViewFlipper
+        android:id="@+id/flame_flipper"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:autoStart="true"
+        android:flipInterval="250">
+
+        <ImageView
+            android:id="@+id/flame_frame_1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/flame_out_1" />
+
+        <ImageView
+            android:id="@+id/flame_frame_2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/flame_out_2" />
+
+        <ImageView
+            android:id="@+id/flame_frame_3"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/flame_out_3" />
+
+        <ImageView
+            android:id="@+id/flame_frame_4"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/flame_out_4" />
+    </ViewFlipper>
+
+    <ImageView
+        android:id="@+id/flame_static"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@drawable/flame_none"
+        android:visibility="gone" />
+</FrameLayout>

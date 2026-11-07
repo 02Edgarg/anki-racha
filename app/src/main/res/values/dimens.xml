@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="widget_radius">24dp</dimen>
+    <dimen name="widget_padding">12dp</dimen>
+    <dimen name="widget_cube">12dp</dimen>
+    <dimen name="widget_cube_gap">6dp</dimen>
+</resources>

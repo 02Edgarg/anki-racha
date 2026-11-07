@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/gen_drawables.py; edita el script, no este archivo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M22.8,4.6C28,11.6 37.68,18 37.84,30C38,38.5 31.5,44.5 24,44.5C16.5,44.5 10,38.5 10,30C10,24.5 12.64,20.6 16.12,17.4C15.6,22 17.4,25 20.6,26.6C19.24,18 19.8,10.6 22.8,4.6Z"
+        android:fillColor="#FF5A36" />
+    <path
+        android:pathData="M23.4,24.4C26.4,28.4 31,31 31,35.6C31,39.6 28,42.2 24,42.2C20,42.2 17,39.6 17,35.6C17,31 20.4,28.4 23.4,24.4Z"
+        android:fillColor="#FFB23F" />
+</vector>

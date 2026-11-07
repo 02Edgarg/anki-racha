@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">Anki Racha</string>
+
+    <!-- Widget. Los textos que cambian con el estado los arma WidgetModels. -->
+    <string name="widget_label">Racha de Anki</string>
+    <string name="widget_description">Tu racha diaria de AnkiDroid con congeladores</string>
+    <string name="widget_scope_all">Todos los mazos</string>
+    <string name="widget_days_label">DÍAS DE RACHA</string>
+    <string name="widget_days_short">DÍAS</string>
+    <string name="widget_preview_pending">106 pend.</string>
+    <string name="widget_preview_headline">¡Te falta tu racha de hoy!</string>
+    <string name="widget_preview_subline">Termina antes de las 4:00</string>
+    <string name="widget_preview_freezers">3 de 5 congeladores</string>
 </resources>

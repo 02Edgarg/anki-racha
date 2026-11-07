@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fila de cubitos de hielo: hasta 5 huecos y "×N" si no caben todos. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/slots_row"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/slot_1"
+        android:layout_width="@dimen/widget_cube"
+        android:layout_height="@dimen/widget_cube"
+        android:importantForAccessibility="no"
+        android:src="@drawable/cube_full" />
+
+    <ImageView
+        android:id="@+id/slot_2"
+        android:layout_width="@dimen/widget_cube"
+        android:layout_height="@dimen/widget_cube"
+        android:layout_marginStart="@dimen/widget_cube_gap"
+        android:importantForAccessibility="no"
+        android:src="@drawable/cube_full" />
+
+    <ImageView
+        android:id="@+id/slot_3"
+        android:layout_width="@dimen/widget_cube"
+        android:layout_height="@dimen/widget_cube"
+        android:layout_marginStart="@dimen/widget_cube_gap"
+        android:importantForAccessibility="no"
+        android:src="@drawable/cube_full" />
+
+    <ImageView
+        android:id="@+id/slot_4"
+        android:layout_width="@dimen/widget_cube"
+        android:layout_height="@dimen/widget_cube"
+        android:layout_marginStart="@dimen/widget_cube_gap"
+        android:importantForAccessibility="no"
+        android:src="@drawable/cube_empty" />
+
+    <ImageView
+        android:id="@+id/slot_5"
+        android:layout_width="@dimen/widget_cube"
+        android:layout_height="@dimen/widget_cube"
+        android:layout_marginStart="@dimen/widget_cube_gap"
+        android:importantForAccessibility="no"
+        android:src="@drawable/cube_empty" />
+
+    <TextView
+        android:id="@+id/slots_overflow"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:textColor="@color/hielo"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+</LinearLayout>

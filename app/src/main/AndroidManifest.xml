@@ -35,6 +35,29 @@
             </intent-filter>
         </activity>
 
+        <!-- Toque del widget: invisible en la Fase 3, pantalla de toque en la Fase 4. -->
+        <activity
+            android:name=".ui.TapActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.AnkiRacha.Tap" />
+
+        <!-- Widget de racha (Fase 3). -->
+        <receiver
+            android:name=".widget.StreakWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/streak_widget_info" />
+        </receiver>
+
         <!-- Exportado para recibir broadcasts del sistema; onReceive ignora otras acciones. -->
         <receiver
             android:name=".work.BootReceiver"

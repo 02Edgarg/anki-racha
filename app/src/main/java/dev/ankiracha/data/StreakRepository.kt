@@ -5,9 +5,11 @@ import dev.ankiracha.data.db.DayUpdate
 import dev.ankiracha.data.db.StreakDao
 import dev.ankiracha.domain.Rules
 import dev.ankiracha.domain.StreakEngine
+import dev.ankiracha.domain.StreakResult
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 
 /**
@@ -50,6 +52,25 @@ class StreakRepository(
         )
         val newEvents = dao.saveResult(result.resolutions, result.events, c.millis())
         Recompute(result, newEvents)
+    }
+
+    /**
+     * Estado en solo lectura, calculado como si fuera [atMs] (normalmente la última
+     * sincronización correcta). No guarda nada.
+     *
+     * Lo usa el widget: recalcular con la hora actual cerraría días que todavía no se han
+     * leído de AnkiDroid (gastaría congeladores en pantalla sin datos). Con la hora de la
+     * última lectura, el widget muestra exactamente lo que se sabe y detecta que el estado
+     * es de un día anterior.
+     */
+    suspend fun snapshot(atMs: Long): StreakResult = mutex.withLock {
+        StreakEngine.compute(
+            days = dao.allDays().map { it.toFact() },
+            rules = rules(),
+            now = Instant.ofEpochMilli(atMs),
+            zone = clock().zone,
+            lastClosedDay = dao.lastClosedDay(),
+        )
     }
 
     /** "Restablecer datos" en Ajustes. */

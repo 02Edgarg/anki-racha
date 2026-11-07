@@ -3,7 +3,9 @@ package dev.ankiracha
 import android.app.Application
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import dev.ankiracha.widget.WidgetUpdater
 import dev.ankiracha.work.WorkScheduler
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 class AnkiRachaApp : Application() {
@@ -18,6 +20,13 @@ class AnkiRachaApp : Application() {
         container.appScope.launch {
             val s = container.settings.current()
             if (s.onboarded) WorkScheduler.ensureScheduled(this@AnkiRachaApp, s.rolloverHour)
+        }
+        // Cada sincronización (app, toque, onboarding, depuración) redibuja el widget.
+        // Los workers además lo llaman directo para no depender de que el proceso siga vivo.
+        container.appScope.launch {
+            container.sync.latest.drop(1).collect {
+                runCatching { WidgetUpdater.update(this@AnkiRachaApp) }
+            }
         }
     }
 }

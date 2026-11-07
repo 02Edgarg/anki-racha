@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/gen_drawables.py; edita el script, no este archivo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M4.5,27a19.5,19.5 0,1 0,39,0a19.5,19.5 0,1 0,-39,0Z"
+        android:fillColor="#33291F" />
+    <group
+        android:pivotX="24"
+        android:pivotY="44.5"
+        android:scaleX="0.84"
+        android:scaleY="0.84"
+        android:translateX="0"
+        android:translateY="-1.5">
+        <path
+            android:pathData="M24.2,4C30.2,11 38,18 38,30C38,38.5 31.5,44.5 24,44.5C16.5,44.5 10,38.5 10,30C10,24.5 12.4,20.6 15.8,17.4C15.6,22 17.4,25 20.6,26.6C19,18 21.2,10 24.2,4Z"
+            android:fillColor="#FF5A36" />
+        <path
+            android:pathData="M24.1,23.6C27.1,27.6 31,31 31,35.6C31,39.6 28,42.2 24,42.2C20,42.2 17,39.6 17,35.6C17,31 21.1,27.6 24.1,23.6Z"
+            android:fillColor="#FFB23F" />
+    </group>
+    <path
+        android:pathData="M8.5,9.4Q8.5,11 10.1,11Q8.5,11 8.5,12.6Q8.5,11 6.9,11Q8.5,11 8.5,9.4Z"
+        android:fillColor="#FFD45C" />
+    <path
+        android:pathData="M41,6.5Q41,8.5 43,8.5Q41,8.5 41,10.5Q41,8.5 39,8.5Q41,8.5 41,6.5Z"
+        android:fillColor="#FFD45C" />
+    <path
+        android:pathData="M41.6,40a0.9,0.9 0,1 0,1.8,0a0.9,0.9 0,1 0,-1.8,0Z"
+        android:fillColor="#FFD45C"
+        android:fillAlpha="0.80" />
+</vector>
