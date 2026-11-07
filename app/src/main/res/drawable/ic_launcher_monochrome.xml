@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generado por tools/gen_icon.py; edita el script, no este archivo. -->
+<!-- Ícono temático: contorno de la tarjeta y flama con la brasa hueca. Android lo tiñe. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.077"
+        android:scaleY="0.077"
+        android:translateX="19.73"
+        android:translateY="17.04">
+        <path
+            android:pathData="M363.1,658.83L274.86,671.23A46,46 0,0 1,222.91,632.08L170.58,259.74A46,46 0,0 1,209.73,207.79L473.14,170.77A46,46 0,0 1,525.09,209.92L540.53,319.76"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="34"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M580.96,325C662.16,406.2 729.44,492.04 727.12,631.24C724.8,729.84 649.4,799.44 562.4,799.44C475.4,799.44 400,729.84 400,631.24C400,567.44 424.36,522.2 462.64,485.08C464.96,538.44 485.84,573.24 522.96,591.8C500.92,492.04 546.16,394.6 580.96,325ZM569.36,563.96C604.16,610.36 643.6,642.84 643.6,696.2C643.6,742.6 608.8,772.76 562.4,772.76C516,772.76 481.2,742.6 481.2,696.2C481.2,642.84 534.56,610.36 569.36,563.96Z"
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd" />
+    </group>
+</vector>

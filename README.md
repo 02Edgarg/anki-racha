@@ -29,14 +29,38 @@ export PATH="$ANDROID_HOME/platform-tools:$PATH"
 
 ## Compilar e instalar
 
+Hay dos versiones, con paquete distinto, y pueden estar instaladas a la vez:
+
+| | Normal (release) | Debug |
+|---|---|---|
+| Nombre en el lanzador | **Anki Racha** | Racha debug (ícono con fondo gris) |
+| Paquete | `dev.ankiracha` | `dev.ankiracha.debug` |
+| Firma | Tu llave `anki-racha.jks` | Llave debug de Android Studio |
+| Depuración en Ajustes, "Omitir" en el onboarding | No | Sí |
+
+### Versión normal (la de uso diario)
+
 ```bash
 cd ~/Documentos/workspace/Anki-Racha
-./gradlew test             # pruebas de la JVM (lógica pura, Room y Robolectric)
-./gradlew assembleDebug    # APK en app/build/outputs/apk/debug/app-debug.apk
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+bash tools/crear_llave.sh        # solo la primera vez: crea anki-racha.jks y keystore.properties
+./gradlew assembleRelease        # APK en app/build/outputs/apk/release/app-release.apk
+adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-O en Android Studio: abre la carpeta del proyecto, elige el teléfono y pulsa **Run**.
+**Respalda `anki-racha.jks` y `keystore.properties`** fuera del proyecto (no van al repo). Cada
+actualización debe firmarse con la misma llave; sin ella hay que desinstalar, y al desinstalar
+se borran la racha y los congeladores (se recuperan reimportando el respaldo, salvo los
+congeladores ganados).
+
+Para actualizar: sube `versionCode` (y `versionName`) en `app/build.gradle.kts`, compila y
+`adb install -r` otra vez. Los datos se conservan.
+
+### Versión debug (para desarrollar)
+
+```bash
+./gradlew test             # pruebas de la JVM (lógica pura, Room y Robolectric)
+./gradlew installDebug     # o Run en Android Studio
+```
 
 ## Primeros pasos
 
@@ -138,8 +162,9 @@ app/src/main/java/dev/ankiracha/
   widget/     WidgetModel, WidgetInputs (puros), WidgetViews, WidgetUpdater, StreakWidgetProvider
   work/       Workers, WorkScheduler, BootReceiver, RolloverTiming, ReminderPolicy, Reminders
   ui/         onboarding/, home/, tap/, importer/, settings/, debug/, MarkTodayActivity, TapActivity
-docs/         fase0.md … fase6.md: decisiones y pruebas de cada fase
-tools/        generadores de dibujos, animaciones Lottie y respaldos de muestra
+docs/         fase0.md … fase7.md: decisiones y pruebas de cada fase; icono/: el ícono en SVG y PNG
+tools/        generadores del ícono, dibujos, animaciones Lottie y respaldos de muestra;
+              crear_llave.sh (firma del release)
 ```
 
 La lógica (motor, sincronización, importador, ajustes, textos del widget y de la pantalla de
@@ -148,7 +173,7 @@ pantallas, el widget, las tareas de fondo y la lectura de AnkiDroid y de SQLite.
 
 ## Depuración
 
-En compilaciones debug, **Ajustes → Depuración** corre la checklist de la Fase 0 (latencia de
+En la versión debug, **Ajustes → Depuración** corre la checklist de la Fase 0 (latencia de
 la API, `prop:rated`, pendientes) y la puede copiar. Logs útiles:
 
 ```bash
@@ -157,7 +182,7 @@ adb logcat -s AnkiDroidSource Importador WidgetUpdater
 
 ## Criterios de aceptación (sección 13)
 
-Estado al 7 nov 2026: **las seis fases están terminadas**. ✅ = comprobado en el teléfono; ☐ = falta comprobarlo.
+Estado al 7 nov 2026: **las fases 0–6 están terminadas; la 7 (finalización: ícono y APK normal) está lista para probar**. ✅ = comprobado en el teléfono; ☐ = falta comprobarlo.
 
 - ✅ Compila con `./gradlew assembleDebug` y se instala (Fases 1–6).
 - ☐ `./gradlew test` pasa completo (las pruebas puras pasan fuera de Android Studio; Room y Robolectric solo corren en tu máquina).
@@ -175,5 +200,8 @@ paso del tiempo.
 
 ## Licencia y arte
 
-Uso personal. Los dibujos de la flama, los cubitos de hielo y las animaciones son vectores
-propios (ver `tools/`); no usan arte de Duolingo ni de terceros.
+Uso personal. El ícono, los dibujos de la flama, los cubitos de hielo y las animaciones son
+vectores propios (ver `tools/`); no usan arte de Duolingo, de Anki ni de terceros.
+
+El ícono es adaptativo (cada lanzador le pone su forma) y trae versión de un color para los
+íconos temáticos de Android 13+ y One UI. Vista previa en `docs/icono/`.

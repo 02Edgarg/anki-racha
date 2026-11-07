@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo en la compilación debug (paquete dev.ankiracha.debug): se distingue de la normal. -->
+<resources>
+    <string name="app_name">Racha debug</string>
+    <string name="widget_label">Racha de Anki (debug)</string>
+</resources>

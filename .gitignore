@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Firma del APK release (Fase 7): nunca al repo.
+keystore.properties
+*.jks
+*.keystore

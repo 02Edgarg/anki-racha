@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Android 12+ (Fase 7): la pantalla de arranque del sistema usa el fondo oscuro de la app y
+      el ícono nuevo, en vez del fondo claro por defecto. Repite lo de values/themes.xml.
+    -->
+    <style name="Theme.AnkiRacha" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fondo_pantalla</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground">@color/fondo_pantalla</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/fondo</item>
+    </style>
+</resources>
