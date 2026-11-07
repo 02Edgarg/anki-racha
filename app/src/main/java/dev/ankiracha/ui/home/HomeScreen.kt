@@ -58,10 +58,11 @@ import java.time.format.DateTimeFormatter
 
 /**
  * Pantalla de inicio provisional: muestra el estado que dibujará el widget (Fase 3) y el
- * estado "Error" con su solución. Sincroniza cada vez que se abre.
+ * estado "Error" con su solución. Sincroniza cada vez que se abre. Mientras llega la pantalla
+ * de ajustes (Fase 6), aquí está "Resincronizar historial".
  */
 @Composable
-fun HomeScreen(onOpenDebug: () -> Unit) {
+fun HomeScreen(onOpenDebug: () -> Unit, onOpenImport: () -> Unit) {
     val context = LocalContext.current
     val c = context.container
     val scope = rememberCoroutineScope()
@@ -197,6 +198,10 @@ fun HomeScreen(onOpenDebug: () -> Unit) {
 
         Spacer(Modifier.height(4.dp))
         SecondaryButton(if (busy) "Leyendo…" else "Actualizar", ::refresh, enabled = !busy)
+        SecondaryButton(
+            if (settings?.historyImported == true) "Resincronizar historial" else "Importar historial",
+            onOpenImport,
+        )
         TextButton(onClick = { AnkiIntents.openAnkiDroid(context) }) { Text("Abrir AnkiDroid", color = Hielo) }
         if (context.isDebugBuild) {
             TextButton(onClick = onOpenDebug) { Text("Depuración", color = TextoSecundario) }

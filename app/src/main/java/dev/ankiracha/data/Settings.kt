@@ -33,6 +33,8 @@ data class Settings(
     // ---- Estado ----
     val onboarded: Boolean = false,
     val historyImported: Boolean = false,
+    /** Cuándo terminó la última importación (Fase 5); Ajustes lo muestra en la Fase 6. */
+    val lastImportAtMs: Long? = null,
     /** Día de Anki de la última sincronización correcta: sirve para detectar el cierre del día. */
     val lastSyncDay: LocalDate? = null,
     val lastStatus: AnkiStatus? = null,

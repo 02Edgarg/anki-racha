@@ -73,6 +73,10 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.lottie.compose)
+    // Importador (Fase 5): .aar con las bibliotecas nativas de Android; en las pruebas de la
+    // JVM, el .jar con las de escritorio (así lo indica el README de zstd-jni).
+    implementation(libs.zstd.jni) { artifact { type = "aar" } }
+    testImplementation(libs.zstd.jni)
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)

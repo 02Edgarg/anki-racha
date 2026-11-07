@@ -45,6 +45,7 @@ import dev.ankiracha.container
 import dev.ankiracha.data.Settings
 import dev.ankiracha.data.anki.AnkiContract
 import dev.ankiracha.data.anki.AnkiUnavailableException
+import dev.ankiracha.importer.ImportState
 import dev.ankiracha.isDebugBuild
 import dev.ankiracha.ui.AnkiIntents
 import dev.ankiracha.ui.StatusText
@@ -71,12 +72,11 @@ private const val TOTAL_STEPS = 4
  * Onboarding de 4 pasos (Fase 0, decisión 2): AnkiDroid instalado → API habilitada →
  * permiso → importar historial. "Continuar" se habilita al completar los cuatro.
  *
- * El importador llega en la Fase 5. Mientras tanto, en compilaciones debug el paso 4 se puede
- * omitir: la racha reciente se arma con `prop:rated` hacia atrás. En release el paso es
- * obligatorio, como se acordó.
+ * El paso 4 abre el importador ([onOpenImport]). En compilaciones debug se puede omitir: la
+ * racha reciente se arma con `prop:rated` hacia atrás. En release es obligatorio.
  */
 @Composable
-fun OnboardingScreen(onDone: () -> Unit) {
+fun OnboardingScreen(onDone: () -> Unit, onOpenImport: () -> Unit) {
     val context = LocalContext.current
     val c = context.container
     val source = c.ankiSource
@@ -91,6 +91,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
 
     val settings by c.settings.settings.collectAsStateWithLifecycle<Settings?>(initialValue = null)
     val imported = settings?.historyImported == true
+    val importing = c.importer.state.collectAsStateWithLifecycle().value is ImportState.Running
 
     fun refresh() {
         installed = source.isInstalled()
@@ -200,16 +201,20 @@ fun OnboardingScreen(onDone: () -> Unit) {
                 "Importa tu historial",
                 when {
                     imported -> "Historial importado"
+                    importing -> "Importando…"
                     importSkipped -> "Omitido: la racha reciente se lee de AnkiDroid"
                     else -> "Desde un respaldo .colpkg de AnkiDroid"
                 },
                 state(3),
             )
             if (!imported && !importSkipped) {
-                // Fase 5: abre el importador (selector de archivos del sistema).
-                SecondaryButton("Elegir respaldo", {}, enabled = false)
-                Text("El importador llega en la Fase 5.", color = TextoSecundario, fontSize = 13.sp)
-                if (context.isDebugBuild) {
+                val label = if (importing) "Ver avance" else "Elegir respaldo"
+                if (state(3) == StepState.CURRENT) {
+                    PrimaryButton(label, onOpenImport)
+                } else {
+                    SecondaryButton(label, onOpenImport, enabled = permission)
+                }
+                if (context.isDebugBuild && !importing) {
                     TextButton(onClick = { importSkipped = true }) {
                         Text("Omitir por ahora (solo debug)", color = Hielo)
                     }

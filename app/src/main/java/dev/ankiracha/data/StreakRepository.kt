@@ -86,6 +86,9 @@ class StreakRepository(
         return UnseenEvents(events, lastId)
     }
 
+    /** Último `streak_events.id` guardado (0 si no hay eventos). */
+    suspend fun maxEventId(): Long = dao.maxEventId()
+
     /** "Restablecer datos" en Ajustes. */
     suspend fun reset() = mutex.withLock { dao.clearAll() }
 }

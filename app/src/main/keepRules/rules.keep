@@ -10,3 +10,7 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+
+# zstd-jni (importador): las clases se usan desde código nativo por JNI.
+-keep class com.github.luben.zstd.** { *; }
+-dontwarn com.github.luben.zstd.**

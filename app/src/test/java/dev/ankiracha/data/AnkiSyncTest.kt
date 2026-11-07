@@ -355,4 +355,23 @@ class AnkiSyncTest {
         // Reloj hacia atrás: el último día sincronizado queda "en el futuro".
         assertEquals(0, AnkiSync.daysToRecheck(day(11), today, force = false))
     }
+
+    @Test fun diasARevisarTrasImportar() {
+        val today = day(10)
+        // Respaldo de hace 6 días: se revisan los 6 aunque ya se sincronizó hoy.
+        assertEquals(6, AnkiSync.daysToRecheck(today, today, force = true, minDays = 6))
+        // Respaldo de hoy: la ventana normal.
+        assertEquals(2, AnkiSync.daysToRecheck(today, today, force = true, minDays = 0))
+        // Nunca más del tope.
+        assertEquals(30, AnkiSync.daysToRecheck(today, today, force = true, minDays = 90))
+    }
+
+    @Test fun importacionRevisaLosDiasDesdeElRespaldo() = runTest {
+        goTo(10)
+        sync.sync(Trigger.APP)
+        for (k in 1..6) anki.study(daysAgo = k)
+        val r = sync.sync(Trigger.IMPORTACION, forceRecheck = true, minRecheckDays = 6)
+        assertEquals((1..6).map { day(10 - it) }, r.recheckedDays)
+        assertTrue((4..9).all { ledger.days[day(it)]?.studied == true })
+    }
 }

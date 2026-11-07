@@ -6,6 +6,7 @@ import dev.ankiracha.data.SettingsStore
 import dev.ankiracha.data.StreakRepository
 import dev.ankiracha.data.anki.AnkiDroidSource
 import dev.ankiracha.data.db.AppDatabase
+import dev.ankiracha.importer.ImportController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -35,4 +36,6 @@ class AppContainer(
     val sync: AnkiSync by lazy {
         AnkiSync(ankiSource, streakRepository, settings) { clock().millis() }
     }
+
+    val importer: ImportController by lazy { ImportController(appContext, this) }
 }

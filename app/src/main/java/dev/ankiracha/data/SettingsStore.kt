@@ -49,6 +49,7 @@ class SettingsStore(context: Context) : SettingsRepo {
         val METHOD = stringPreferencesKey("detection_method")
         val ONBOARDED = booleanPreferencesKey("onboarded")
         val IMPORTED = booleanPreferencesKey("history_imported")
+        val LAST_IMPORT_AT = longPreferencesKey("last_import_at_ms")
         val LAST_SYNC_DAY = longPreferencesKey("last_sync_epoch_day")
         val LAST_STATUS = stringPreferencesKey("last_status")
         val LAST_SYNC_AT = longPreferencesKey("last_sync_at_ms")
@@ -79,6 +80,7 @@ class SettingsStore(context: Context) : SettingsRepo {
             method = this[K.METHOD]?.let { name -> DetectionMethod.entries.firstOrNull { it.name == name } },
             onboarded = this[K.ONBOARDED] ?: false,
             historyImported = this[K.IMPORTED] ?: false,
+            lastImportAtMs = this[K.LAST_IMPORT_AT],
             lastSyncDay = this[K.LAST_SYNC_DAY]?.let(LocalDate::ofEpochDay),
             lastStatus = this[K.LAST_STATUS]?.let { name -> AnkiStatus.entries.firstOrNull { it.name == name } },
             lastSyncAtMs = this[K.LAST_SYNC_AT],
@@ -102,6 +104,7 @@ class SettingsStore(context: Context) : SettingsRepo {
         setOrRemove(K.METHOD, s.method?.name)
         this[K.ONBOARDED] = s.onboarded
         this[K.IMPORTED] = s.historyImported
+        setOrRemove(K.LAST_IMPORT_AT, s.lastImportAtMs)
         setOrRemove(K.LAST_SYNC_DAY, s.lastSyncDay?.toEpochDay())
         setOrRemove(K.LAST_STATUS, s.lastStatus?.name)
         setOrRemove(K.LAST_SYNC_AT, s.lastSyncAtMs)

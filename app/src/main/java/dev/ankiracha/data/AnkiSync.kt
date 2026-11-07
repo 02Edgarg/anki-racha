@@ -46,7 +46,7 @@ class AnkiSync(
     /** Último resultado; el widget (Fase 3) y la pantalla de toque (Fase 4) lo observan. */
     val latest: StateFlow<SyncResult?> = _latest.asStateFlow()
 
-    enum class Trigger { APP, TOQUE, PERIODICO, CORTE, SISTEMA, ONBOARDING, DEPURACION }
+    enum class Trigger { APP, TOQUE, PERIODICO, CORTE, SISTEMA, ONBOARDING, DEPURACION, IMPORTACION }
 
     data class SyncResult(
         val status: AnkiStatus,
@@ -67,9 +67,11 @@ class AnkiSync(
     /**
      * @param forceRecheck vuelve a consultar los últimos días cerrados aunque el día no haya
      *   cambiado ("Resincronizar historial" y la pantalla de depuración).
+     * @param minRecheckDays revisa al menos esta cantidad de días cerrados (hasta
+     *   [MAX_RECHECK_DAYS]). El importador pasa los días entre el respaldo y hoy.
      */
-    suspend fun sync(trigger: Trigger, forceRecheck: Boolean = false): SyncResult =
-        mutex.withLock { syncLocked(trigger, forceRecheck) }
+    suspend fun sync(trigger: Trigger, forceRecheck: Boolean = false, minRecheckDays: Int = 0): SyncResult =
+        mutex.withLock { syncLocked(trigger, forceRecheck, minRecheckDays) }
 
     /**
      * Consulta de prueba del onboarding (Fase 0, "Respaldo"): si `prop:rated=0` funciona, el
@@ -123,7 +125,7 @@ class AnkiSync(
         return result
     }
 
-    private suspend fun syncLocked(trigger: Trigger, forceRecheck: Boolean): SyncResult {
+    private suspend fun syncLocked(trigger: Trigger, forceRecheck: Boolean, minRecheckDays: Int = 0): SyncResult {
         val status = source.status()
         if (status != AnkiStatus.OK) return fail(status, trigger)
 
@@ -150,7 +152,7 @@ class AnkiSync(
                         cardsDone = n,
                         pending = pending,
                     )
-                    for (k in 1..daysToRecheck(s.lastSyncDay, today, forceRecheck)) {
+                    for (k in 1..daysToRecheck(s.lastSyncDay, today, forceRecheck, minRecheckDays)) {
                         val date = today.minusDays(k.toLong())
                         val cards = source.cardsAnsweredOn(k, included)
                         rechecked += date
@@ -226,14 +228,15 @@ class AnkiSync(
          * - Mismo día que la última sincronización: ninguno (salvo [force]).
          * - Día nuevo: los días desde la última sincronización, mínimo [RECHECK_WINDOW].
          * - Primera sincronización: [RECHECK_WINDOW].
+         * - Nunca menos de [minDays] (importación: días entre el respaldo y hoy).
          */
-        fun daysToRecheck(lastSyncDay: LocalDate?, today: LocalDate, force: Boolean): Int {
+        fun daysToRecheck(lastSyncDay: LocalDate?, today: LocalDate, force: Boolean, minDays: Int = 0): Int {
             val gap = when {
                 lastSyncDay == null -> RECHECK_WINDOW
                 !lastSyncDay.isBefore(today) -> 0
                 else -> maxOf(RECHECK_WINDOW, ChronoUnit.DAYS.between(lastSyncDay, today).toInt())
             }
-            return (if (force) maxOf(gap, RECHECK_WINDOW) else gap).coerceAtMost(MAX_RECHECK_DAYS)
+            return maxOf(if (force) maxOf(gap, RECHECK_WINDOW) else gap, minDays).coerceAtMost(MAX_RECHECK_DAYS)
         }
     }
 }
