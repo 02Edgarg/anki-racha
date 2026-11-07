@@ -17,3 +17,6 @@ local.properties
 keystore.properties
 *.jks
 *.keystore
+
+# APK publicados en Releases, no en el código
+*.apk

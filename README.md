@@ -1,8 +1,26 @@
-# Anki Racha
+<p align="center">
+  <img src="docs/icono/icono-512.png" width="128" alt="Ícono de Anki Racha">
+</p>
 
-Widget de racha diaria para **AnkiDroid**, estilo Duolingo, con congeladores. Lee tus mazos
-directo en el teléfono con la API de AnkiDroid: **no usa internet, AnkiWeb ni cuentas**, y
-nunca modifica tus tarjetas. App personal, se instala por APK.
+<h1 align="center">Anki Racha</h1>
+
+<p align="center">
+  Widget de racha diaria para <b>AnkiDroid</b>, con flama animada y congeladores.<br>
+  <a href="../../releases/latest"><b>⬇ Descargar la última versión (APK)</b></a>
+</p>
+
+---
+
+Anki Racha te muestra en la pantalla de inicio cuántos días seguidos llevas estudiando en
+AnkiDroid, al estilo de las rachas de las apps de idiomas. Lee tus mazos directo en el
+teléfono con la API de AnkiDroid: **no usa internet, AnkiWeb ni cuentas**, y nunca modifica
+tus tarjetas.
+
+<!-- Captura del widget: guarda una imagen en docs/captura-widget.png y quita este comentario.
+<p align="center">
+  <img src="docs/captura-widget.png" width="300" alt="El widget en la pantalla de inicio">
+</p>
+-->
 
 - Widget de 2×1, 2×2 y 4×2 con flama animada: apagada, encendida, completa, congelada, sin racha y error.
 - Congeladores: +1 cada N días de racha y +1 por terminar todo; se gastan solos en los días sin estudio.
@@ -16,51 +34,20 @@ nunca modifica tus tarjetas. App personal, se instala por APK.
 |---|---|
 | Android del teléfono | 8.0 (API 26) o más nuevo |
 | AnkiDroid | Con **Ajustes → Avanzado → Habilitar API de AnkiDroid** activado |
-| Para compilar | Android Studio estable (AGP 9.5.1), JDK 17 o más nuevo, SDK con la API 37 |
+| Para compilar (opcional) | Android Studio estable (AGP 9.5.1), JDK 17 o más nuevo, SDK con la API 37 |
 
-La preparación completa de Fedora (Android Studio, SDK, `adb`, KVM) está en la
-*Guía de preparación en Fedora*. Resumen:
+## Instalar
 
-```bash
-export ANDROID_HOME="$HOME/Android/Sdk"
-export JAVA_HOME="$HOME/Apps/android-studio/jbr"
-export PATH="$ANDROID_HOME/platform-tools:$PATH"
-```
+1. Descarga `AnkiRacha-x.y.z.apk` de la [última versión](../../releases/latest).
+2. Ábrelo en el teléfono. Si Android lo pide, permite **Instalar apps desconocidas** para el
+   navegador o el gestor de archivos que usaste.
+3. Sigue los [Primeros pasos](#primeros-pasos).
 
-## Compilar e instalar
+Para actualizar, instala el APK nuevo encima: la racha y los ajustes se conservan.
 
-Hay dos versiones, con paquete distinto, y pueden estar instaladas a la vez:
-
-| | Normal (release) | Debug |
-|---|---|---|
-| Nombre en el lanzador | **Anki Racha** | Racha debug (ícono con fondo gris) |
-| Paquete | `dev.ankiracha` | `dev.ankiracha.debug` |
-| Firma | Tu llave `anki-racha.jks` | Llave debug de Android Studio |
-| Depuración en Ajustes, "Omitir" en el onboarding | No | Sí |
-
-### Versión normal (la de uso diario)
-
-```bash
-cd ~/Documentos/workspace/Anki-Racha
-bash tools/crear_llave.sh        # solo la primera vez: crea anki-racha.jks y keystore.properties
-./gradlew assembleRelease        # APK en app/build/outputs/apk/release/app-release.apk
-adb install -r app/build/outputs/apk/release/app-release.apk
-```
-
-**Respalda `anki-racha.jks` y `keystore.properties`** fuera del proyecto (no van al repo). Cada
-actualización debe firmarse con la misma llave; sin ella hay que desinstalar, y al desinstalar
-se borran la racha y los congeladores (se recuperan reimportando el respaldo, salvo los
-congeladores ganados).
-
-Para actualizar: sube `versionCode` (y `versionName`) en `app/build.gradle.kts`, compila y
-`adb install -r` otra vez. Los datos se conservan.
-
-### Versión debug (para desarrollar)
-
-```bash
-./gradlew test             # pruebas de la JVM (lógica pura, Room y Robolectric)
-./gradlew installDebug     # o Run en Android Studio
-```
+> Anki Racha no está en Google Play. Descarga el APK solo de la página de versiones de este
+> repositorio: todas las versiones están firmadas con la misma llave, y Android rechaza una
+> actualización firmada con otra.
 
 ## Primeros pasos
 
@@ -152,6 +139,58 @@ estudiar, la notificación se quita sola.
   puede durar 23 o 25 horas, pero nunca se duplica ni se salta. Mover la hora del teléfono
   hacia atrás no reabre días cerrados.
 
+## Compilar desde el código
+
+```bash
+git clone https://github.com/02Edgarg/anki-racha.git
+cd anki-racha
+export ANDROID_HOME="$HOME/Android/Sdk"            # ajusta las rutas a tu instalación
+export JAVA_HOME="$HOME/Apps/android-studio/jbr"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+```
+
+Hay dos versiones, con paquete distinto, y pueden estar instaladas a la vez:
+
+| | Normal (release) | Debug |
+|---|---|---|
+| Nombre en el lanzador | **Anki Racha** | Racha debug (ícono con fondo gris) |
+| Paquete | `dev.ankiracha` | `dev.ankiracha.debug` |
+| Firma | Tu llave `anki-racha.jks` | Llave debug de Android Studio |
+| Depuración en Ajustes, "Omitir" en el onboarding | No | Sí |
+
+### Versión normal (release)
+
+```bash
+bash tools/crear_llave.sh        # solo la primera vez: crea anki-racha.jks y keystore.properties
+./gradlew assembleRelease        # APK en app/build/outputs/apk/release/app-release.apk
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+Un APK que compiles tú queda firmado con **tu** llave, distinta a la de las versiones
+publicadas: para cambiar de una a otra hay que desinstalar, y al desinstalar se borran la
+racha y los congeladores (la racha se recupera reimportando el respaldo).
+
+**Respalda `anki-racha.jks` y `keystore.properties`** fuera del proyecto; nunca van al repo.
+
+### Publicar una versión nueva
+
+1. Sube `versionCode` y `versionName` en `app/build.gradle.kts`.
+2. Compila con `./gradlew assembleRelease` y prueba el APK en el teléfono.
+3. Crea la etiqueta y la versión con el APK adjunto:
+
+```bash
+cp app/build/outputs/apk/release/app-release.apk AnkiRacha-1.0.1.apk
+git tag v1.0.1 && git push origin v1.0.1
+gh release create v1.0.1 AnkiRacha-1.0.1.apk --title "Anki Racha 1.0.1" --notes "Qué cambió"
+```
+
+### Versión debug (para desarrollar)
+
+```bash
+./gradlew test             # pruebas de la JVM (lógica pura, Room y Robolectric)
+./gradlew installDebug     # o Run en Android Studio
+```
+
 ## Estructura
 
 ```
@@ -180,9 +219,11 @@ la API, `prop:rated`, pendientes) y la puede copiar. Logs útiles:
 adb logcat -s AnkiDroidSource Importador WidgetUpdater
 ```
 
-## Criterios de aceptación (sección 13)
+## Criterios de aceptación
 
-Estado al 7 nov 2026: **las fases 0–6 están terminadas; la 7 (finalización: ícono y APK normal) está lista para probar**. ✅ = comprobado en el teléfono; ☐ = falta comprobarlo.
+Lista de comprobación del diseño original (sección 13). La versión 1.0.0 cierra las 8 fases de
+desarrollo; las notas y pruebas de cada una están en `docs/`. ✅ = comprobado en el teléfono;
+☐ = falta comprobarlo.
 
 - ✅ Compila con `./gradlew assembleDebug` y se instala (Fases 1–6).
 - ☐ `./gradlew test` pasa completo (las pruebas puras pasan fuera de Android Studio; Room y Robolectric solo corren en tu máquina).
@@ -198,10 +239,22 @@ Los casos de congelador ganado, día congelado y racha reiniciada están cubiert
 pruebas del motor (`StreakEngineRulesTest`, `AnkiSyncTest`); en el teléfono se ven con el
 paso del tiempo.
 
-## Licencia y arte
+## Licencia
 
-Uso personal. El ícono, los dibujos de la flama, los cubitos de hielo y las animaciones son
-vectores propios (ver `tools/`); no usan arte de Duolingo, de Anki ni de terceros.
+Código bajo la [licencia MIT](LICENSE). El ícono, los dibujos de la flama, los cubitos de
+hielo y las animaciones son vectores propios, generados con los scripts de `tools/`; no usan
+arte de Duolingo, de Anki ni de terceros. El ícono es adaptativo y trae versión de un color
+para los íconos temáticos de Android 13+ y One UI (vista previa en `docs/icono/`).
 
-El ícono es adaptativo (cada lanzador le pone su forma) y trae versión de un color para los
-íconos temáticos de Android 13+ y One UI. Vista previa en `docs/icono/`.
+Anki Racha es un proyecto independiente, **sin relación con Anki, AnkiDroid ni Duolingo**.
+Anki es una marca de su autor; AnkiDroid es un proyecto de la comunidad.
+
+### Software de terceros
+
+| Componente | Licencia |
+|---|---|
+| AndroidX (Compose, Room, WorkManager, DataStore…) | Apache 2.0 |
+| Kotlin y kotlinx.coroutines | Apache 2.0 |
+| [Lottie para Android](https://github.com/airbnb/lottie-android) | Apache 2.0 |
+| [zstd-jni](https://github.com/luben/zstd-jni) | BSD 2-Clause |
+| Constantes de la API de [AnkiDroid](https://github.com/ankidroid/Anki-Android) (`AnkiContract.kt`) | LGPL |
