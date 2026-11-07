@@ -46,7 +46,7 @@ android {
             // R8 solo sobre androidx y kotlin: el código propio, Room, WorkManager, Lottie y
             // zstd-jni (JNI) se quedan con sus nombres, así no hacen falta reglas de keep.
             optimization {
-                enable = true
+                enable = false
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
             if (keystoreFile.exists()) signingConfig = signingConfigs.getByName("release")
