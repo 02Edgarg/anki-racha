@@ -2,11 +2,17 @@ package dev.ankiracha
 
 import android.content.Context
 import dev.ankiracha.data.AnkiSync
+import dev.ankiracha.data.Settings
+import dev.ankiracha.data.SettingsActions
+import dev.ankiracha.data.SettingsEffects
 import dev.ankiracha.data.SettingsStore
 import dev.ankiracha.data.StreakRepository
 import dev.ankiracha.data.anki.AnkiDroidSource
 import dev.ankiracha.data.db.AppDatabase
 import dev.ankiracha.importer.ImportController
+import dev.ankiracha.widget.WidgetUpdater
+import dev.ankiracha.work.Reminders
+import dev.ankiracha.work.WorkScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -38,4 +44,29 @@ class AppContainer(
     }
 
     val importer: ImportController by lazy { ImportController(appContext, this) }
+
+    /** Acciones de Ajustes (Fase 6). */
+    val actions: SettingsActions by lazy {
+        SettingsActions(
+            ledger = streakRepository,
+            settings = settings,
+            sync = sync,
+            effects = object : SettingsEffects {
+                override suspend fun reschedule(settings: Settings) {
+                    WorkScheduler.scheduleDayClose(appContext, settings.toRules().rolloverHour)
+                    WorkScheduler.scheduleReminder(appContext, settings)
+                }
+
+                override suspend fun cancelAll() {
+                    WorkScheduler.cancelAll(appContext)
+                    Reminders.dismiss(appContext)
+                }
+
+                override suspend fun refreshWidget() {
+                    runCatching { WidgetUpdater.update(appContext) }
+                }
+            },
+            nowMs = { clock().millis() },
+        )
+    }
 }

@@ -40,7 +40,7 @@ object WidgetInputs {
             state = state,
             currentDay = currentDay,
             pending = settings.lastPending,
-            scopeLabel = scopeLabel(settings.includedDecks),
+            scopeLabel = scopeLabel(settings.includedDecks, settings.includedDecksLabel),
             freezerCap = settings.toRules().freezerCap,
             rolloverHour = settings.toRules().rolloverHour,
             freezersEarnedToday = earnedToday,
@@ -49,11 +49,12 @@ object WidgetInputs {
     }
 
     /**
-     * "Todos los mazos" o cuántos mazos se eligieron. El nombre del mazo llegará con la
-     * pantalla de ajustes (Fase 6), que lo guardará junto con la selección.
+     * "Todos los mazos", o el nombre que Ajustes guardó con la selección ("Kanji", "3 mazos").
+     * Una selección sin nombre (anterior a la Fase 6) muestra cuántos mazos son.
      */
-    internal fun scopeLabel(included: Set<Long>?): String = when {
+    internal fun scopeLabel(included: Set<Long>?, label: String? = null): String = when {
         included == null -> "Todos los mazos"
+        label != null -> label
         included.size == 1 -> "1 mazo"
         else -> "${included.size} mazos"
     }

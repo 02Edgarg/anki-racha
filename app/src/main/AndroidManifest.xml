@@ -6,6 +6,8 @@
     <uses-permission android:name="com.ichi2.anki.permission.READ_WRITE_DATABASE" />
     <!-- Reprogramar las tareas al encender el teléfono. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Aviso opcional de "flama apagada" (Fase 6). Android 13+ lo pide en tiempo de ejecución. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Sin esto, Android 11+ no ve AnkiDroid ni su proveedor com.ichi2.anki.flashcards. -->
     <queries>
@@ -44,6 +46,22 @@
             android:noHistory="true"
             android:taskAffinity=""
             android:theme="@style/Theme.AnkiRacha.Tap" />
+
+        <!--
+          "Marcar hoy como estudiado" (Fase 6): actividad de configuración del widget. En
+          Android 12+ aparece al mantener presionado el widget. Exportada porque la abre el lanzador.
+        -->
+        <activity
+            android:name=".ui.MarkTodayActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.AnkiRacha">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <!-- Widget de racha (Fase 3). -->
         <receiver

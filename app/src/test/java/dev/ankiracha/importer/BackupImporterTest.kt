@@ -119,6 +119,8 @@ class BackupImporterTest {
         assertFalse(s.rolloverAdopted)
         assertTrue(s.rolloverMismatch)
         assertEquals(3, s.ankiRollover)
+        // Fase 6: Ajustes la sugiere.
+        assertEquals(3, settings.current().ankiRolloverHint)
         assertEquals(d(10, 14), s.firstDay) // agrupado con el corte de la app (4:00)
         assertEquals(d(10, 1), settings.current().freezerAwardsStart) // no se mueve
     }

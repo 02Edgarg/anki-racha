@@ -3,6 +3,8 @@
   2×2 por defecto, redimensionable a 2×1 (compacto) y 4×2 (amplio).
   minWidth/minHeight siguen la fórmula clásica (70 × celdas − 30); targetCell* es para Android 12+.
   updatePeriodMillis = 0: las actualizaciones las hace WorkManager (cada 15 min, tras el corte).
+  configure + reconfigurable|configuration_optional (Fase 6): al mantener presionado el widget,
+  Android 12+ ofrece "Configuración", que abre "Marcar hoy". No se abre al poner el widget.
 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_description"
@@ -19,4 +21,6 @@
     android:targetCellWidth="2"
     android:targetCellHeight="2"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen" />
+    android:widgetCategory="home_screen"
+    android:configure="dev.ankiracha.ui.MarkTodayActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

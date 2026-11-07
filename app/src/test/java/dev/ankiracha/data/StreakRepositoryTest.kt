@@ -177,4 +177,40 @@ class StreakRepositoryTest {
         assertTrue(none.events.isEmpty())
         assertEquals(next.lastId, none.lastId)
     }
+
+    // ---------- Cambio de reglas (Fase 6) ----------
+
+    @Test fun recalcularDesdeCeroReemplazaResolucionesYEventos() = runTest {
+        studyOn(1, 2, 3, 4, 5, 6, 8)    // hito del 5 → 1 congelador; el 7 queda congelado
+        now = noon(8)
+        repo.recompute()
+        assertEquals(DayOutcome.CONGELADO, dao.day(day(7))!!.outcome)
+        val oldMax = dao.maxEventId()
+
+        rules = Rules(milestoneDays = 10)
+        val preview = repo.preview(rules, now.toEpochMilli())
+        assertEquals(1, preview.state.streak)
+        assertEquals(DayOutcome.CONGELADO, dao.day(day(7))!!.outcome) // la vista previa no guarda
+
+        val out = repo.rebuild(now.toEpochMilli())
+        assertEquals(1, out.result.state.streak)
+        assertEquals(DayOutcome.SIN_ESTUDIO, dao.day(day(7))!!.outcome)
+        val events = dao.allEvents().map { it.toDomain() }
+        assertTrue(events.none { it.type == EventType.CONGELADOR_GANADO || it.type == EventType.CORRECCION })
+        assertEquals(listOf(EventType.RACHA_ROTA), events.map { it.type })
+        assertTrue(dao.eventsAfter(0).all { it.id > oldMax })
+        assertEquals(day(7), dao.lastClosedDay())
+    }
+
+    @Test fun recentEventsDelMasNuevoAlMasViejo() = runTest {
+        studyOn(1, 2, 3, 4, 5)
+        now = noon(10)
+        repo.recompute()
+        repo.recentEvents(10).test {
+            val list = awaitItem()
+            assertEquals(list.map { it.date }.sortedDescending(), list.map { it.date })
+            assertTrue(list.isNotEmpty())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

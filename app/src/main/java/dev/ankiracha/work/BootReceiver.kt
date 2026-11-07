@@ -24,8 +24,8 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 val s = c.settings.current()
                 if (s.onboarded) {
-                    // Reprograma también el cierre del día: la hora o la zona cambiaron.
-                    WorkScheduler.ensureScheduled(context, s.rolloverHour)
+                    // Reprograma el cierre del día y el aviso: la hora o la zona cambiaron.
+                    WorkScheduler.ensureScheduled(context, s)
                     WorkScheduler.syncNow(context, AnkiSync.Trigger.SISTEMA)
                 }
             } finally {

@@ -46,7 +46,15 @@ class AnkiSync(
     /** Último resultado; el widget (Fase 3) y la pantalla de toque (Fase 4) lo observan. */
     val latest: StateFlow<SyncResult?> = _latest.asStateFlow()
 
-    enum class Trigger { APP, TOQUE, PERIODICO, CORTE, SISTEMA, ONBOARDING, DEPURACION, IMPORTACION }
+    enum class Trigger {
+        APP, TOQUE, PERIODICO, CORTE, SISTEMA, ONBOARDING, DEPURACION, IMPORTACION,
+        /** "Marcar hoy como estudiado" (señal manual, Fase 6). */
+        MANUAL,
+        /** Revisión del aviso de "flama apagada" (Fase 6). */
+        AVISO,
+        /** Un cambio en Ajustes (mazos, hora de corte). */
+        AJUSTES,
+    }
 
     data class SyncResult(
         val status: AnkiStatus,
@@ -125,14 +133,40 @@ class AnkiSync(
         return result
     }
 
+    /**
+     * Señal manual (sección 4): registra hoy como estudiado y sincroniza. Si AnkiDroid no
+     * responde, la marca queda guardada y cuenta en la siguiente sincronización correcta (no
+     * se recalcula sin datos para no cerrar días a ciegas).
+     */
+    suspend fun markToday(): SyncResult = mutex.withLock {
+        ledger.record(listOf(DayUpdate(ledger.currentDay(), DaySource.MANUAL, studied = true)))
+        syncLocked(Trigger.MANUAL, forceRecheck = false)
+    }
+
+    /** "Restablecer datos": olvida el último resultado (la pantalla de inicio no lo vuelve a mostrar). */
+    fun clearLatest() {
+        _latest.value = null
+    }
+
     private suspend fun syncLocked(trigger: Trigger, forceRecheck: Boolean, minRecheckDays: Int = 0): SyncResult {
         val status = source.status()
         if (status != AnkiStatus.OK) return fail(status, trigger)
 
         return try {
-            val s = settings.current()
+            var s = settings.current()
             val today = ledger.currentDay()
             val decks = source.decks()
+            // Mazos nuevos en AnkiDroid: entran solos a una selección explícita (sección 12).
+            Decks.adoptNew(decks, s.includedDecks, s.knownDecks)?.let { adopted ->
+                settings.update {
+                    it.copy(
+                        includedDecks = adopted.included,
+                        knownDecks = adopted.known,
+                        includedDecksLabel = Decks.label(decks, adopted.included),
+                    )
+                }
+                s = settings.current()
+            }
             val included = Decks.withDescendants(decks, s.includedDecks)
             val pending = Decks.pendingTotal(decks, s.includedDecks)
 

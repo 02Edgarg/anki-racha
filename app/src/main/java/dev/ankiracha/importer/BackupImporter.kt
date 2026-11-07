@@ -148,6 +148,8 @@ class BackupImporter(
                 historyImported = true,
                 freezerAwardsStart = it.freezerAwardsStart ?: today,
                 lastImportAtMs = nowMs(),
+                // Ajustes la sugiere si no coincide con la de Anki Racha (Fase 6).
+                ankiRolloverHint = read.ankiRollover ?: it.ankiRolloverHint,
             )
         }
 

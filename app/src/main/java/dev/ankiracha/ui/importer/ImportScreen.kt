@@ -327,7 +327,7 @@ private fun SummaryNotes(s: ImportSummary) {
                 if (s.newDays > 0) " · ${number(s.newDays.toLong())} días nuevos" else " · sin días nuevos",
         )
         if (s.corrections > 0) add("Se corrigieron ${s.corrections} días cerrados con el historial.")
-        if (s.freezers > 0) add("Congeladores: ${s.freezers} (se cuentan desde hoy, no de la historia importada).")
+        if (s.freezers > 0) add("Congeladores: ${s.freezers}. Se ganan desde hoy, no por el historial importado.")
         if (!s.checkedWithAnkiDroid) {
             add("No se pudo leer AnkiDroid: los días después del ${s.lastDay?.let(::date) ?: "respaldo"} se revisarán en la siguiente lectura.")
         }

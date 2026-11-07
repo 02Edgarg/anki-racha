@@ -255,7 +255,7 @@ fun OnboardingScreen(onDone: () -> Unit, onOpenImport: () -> Unit) {
                         try {
                             val result = c.sync.finishOnboarding()
                             if (result.ok) {
-                                WorkScheduler.ensureScheduled(context, c.settings.current().rolloverHour)
+                                WorkScheduler.ensureScheduled(context, c.settings.current())
                                 onDone()
                             } else {
                                 error = StatusText.problem(result.status)?.title

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono de la notificación (Fase 6): flama de un solo color; Android la pinta. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2.5C12.6,5.6 11.9,7.7 10.6,9.4C11.5,9.1 12.6,8.2 13.4,6.6C15.9,8.8 18,11.4 18,14.6A6,6 0,0 1,6 14.6C6,11.2 8.6,8.6 9.9,6.9C10.9,5.6 11.7,4.2 12,2.5Z" />
+</vector>

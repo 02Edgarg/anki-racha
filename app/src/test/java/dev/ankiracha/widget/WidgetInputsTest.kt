@@ -105,4 +105,10 @@ class WidgetInputsTest {
         assertNull(m.slotsOverflow)
         assertEquals("0 congeladores", m.freezersText)
     }
+
+    @Test fun `nombre guardado de la seleccion de mazos`() {
+        assertEquals("Kanji", WidgetInputs.scopeLabel(setOf(10L), "Kanji"))
+        assertEquals("Todos los mazos", WidgetInputs.scopeLabel(null, "Kanji"))
+        assertEquals("2 mazos", WidgetInputs.scopeLabel(setOf(1L, 2L), null))
+    }
 }

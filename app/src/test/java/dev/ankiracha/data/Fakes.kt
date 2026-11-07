@@ -9,7 +9,10 @@ import dev.ankiracha.data.anki.SearchRejectedException
 import dev.ankiracha.data.db.DayRecord
 import dev.ankiracha.data.db.DayUpdate
 import dev.ankiracha.domain.AnkiDayCalendar
+import dev.ankiracha.domain.Rules
 import dev.ankiracha.domain.StreakEngine
+import dev.ankiracha.domain.StreakEvent
+import dev.ankiracha.domain.StreakResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Instant
@@ -101,6 +104,46 @@ class MemoryLedger(private val clock: FakeClock, private val settings: SettingsR
             days[r.date] = (days[r.date] ?: DayRecord(date = r.date)).withResolution(r, ms)
         }
         val newEvents = result.events.filter { eventKeys.add(it.key) }
+        events += newEvents
         return Recompute(result, newEvents)
+    }
+
+    /** Eventos guardados, en orden de inserción (como los ids de `streak_events`). */
+    val events = ArrayList<StreakEvent>()
+
+    private fun compute(rules: Rules, atMs: Long, fresh: Boolean) = StreakEngine.compute(
+        days = days.values.map { it.toFact() }.let { if (fresh) it.withoutOutcomes() else it },
+        rules = rules,
+        now = Instant.ofEpochMilli(atMs),
+        zone = clock.zone,
+        lastClosedDay = lastClosed(),
+    )
+
+    override suspend fun snapshot(atMs: Long): StreakResult = compute(settings.current().toRules(), atMs, fresh = false)
+
+    override suspend fun rebuild(atMs: Long): Recompute {
+        val result = compute(settings.current().toRules(), atMs, fresh = true)
+        val ms = clock.now.toEpochMilli()
+        for (d in days.keys.toList()) {
+            days[d] = days.getValue(d).copy(outcome = null, streakAfter = null, freezersAfter = null)
+        }
+        for (r in result.resolutions) {
+            days[r.date] = (days[r.date] ?: DayRecord(date = r.date)).withResolution(r, ms)
+        }
+        eventKeys.clear()
+        events.clear()
+        val newEvents = result.events.filter { eventKeys.add(it.key) }
+        events += newEvents
+        return Recompute(result, newEvents)
+    }
+
+    override suspend fun preview(rules: Rules, atMs: Long): StreakResult = compute(rules, atMs, fresh = true)
+
+    override suspend fun maxEventId(): Long = events.size.toLong()
+
+    override suspend fun reset() {
+        days.clear()
+        eventKeys.clear()
+        events.clear()
     }
 }

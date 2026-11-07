@@ -128,7 +128,7 @@ object StreakEngine {
                     streak = 0
                     events += event(
                         date, EventType.RACHA_ROTA, Motivo.DIA_SIN_ESTUDIO, 0,
-                        detail = "Racha de $lost días",
+                        detail = if (lost == 1) "Racha de 1 día" else "Racha de $lost días",
                     )
                 }
             }

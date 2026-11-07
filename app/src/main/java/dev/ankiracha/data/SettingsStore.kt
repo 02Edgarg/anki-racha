@@ -58,7 +58,17 @@ class SettingsStore(context: Context) : SettingsRepo {
         val TAP_STUDIED = booleanPreferencesKey("tap_seen_studied")
         val TAP_COMPLETE = booleanPreferencesKey("tap_seen_complete")
         val TAP_EVENT = longPreferencesKey("tap_seen_event_id")
+        // Fase 6
+        val KNOWN_DECKS = stringPreferencesKey("known_decks")
+        val DECKS_LABEL = stringPreferencesKey("included_decks_label")
+        val REMINDER_ON = booleanPreferencesKey("reminder_enabled")
+        val REMINDER_H = intPreferencesKey("reminder_hour")
+        val REMINDER_M = intPreferencesKey("reminder_minute")
+        val REMINDER_DAY = longPreferencesKey("reminder_last_epoch_day")
+        val ANKI_ROLLOVER = intPreferencesKey("anki_rollover_hint")
     }
+
+    private fun parseIds(raw: String): Set<Long> = raw.split(',').mapNotNull { it.trim().toLongOrNull() }.toSet()
 
     private fun Preferences.toSettings(): Settings {
         val d = Settings()
@@ -74,9 +84,14 @@ class SettingsStore(context: Context) : SettingsRepo {
             freezerAwardsStart = this[K.AWARDS_START]?.let(LocalDate::ofEpochDay),
             tapDurationMs = this[K.TAP_MS] ?: d.tapDurationMs,
             manualSignal = this[K.MANUAL] ?: d.manualSignal,
-            includedDecks = this[K.DECKS]?.let { raw ->
-                raw.split(',').mapNotNull { it.trim().toLongOrNull() }.toSet()
-            },
+            includedDecks = this[K.DECKS]?.let(::parseIds),
+            knownDecks = this[K.KNOWN_DECKS]?.let(::parseIds),
+            includedDecksLabel = this[K.DECKS_LABEL],
+            reminderEnabled = this[K.REMINDER_ON] ?: d.reminderEnabled,
+            reminderHour = this[K.REMINDER_H] ?: d.reminderHour,
+            reminderMinute = this[K.REMINDER_M] ?: d.reminderMinute,
+            reminderLastDay = this[K.REMINDER_DAY]?.let(LocalDate::ofEpochDay),
+            ankiRolloverHint = this[K.ANKI_ROLLOVER],
             method = this[K.METHOD]?.let { name -> DetectionMethod.entries.firstOrNull { it.name == name } },
             onboarded = this[K.ONBOARDED] ?: false,
             historyImported = this[K.IMPORTED] ?: false,
@@ -101,6 +116,13 @@ class SettingsStore(context: Context) : SettingsRepo {
         this[K.TAP_MS] = s.tapDurationMs
         this[K.MANUAL] = s.manualSignal
         setOrRemove(K.DECKS, s.includedDecks?.sorted()?.joinToString(","))
+        setOrRemove(K.KNOWN_DECKS, s.knownDecks?.sorted()?.joinToString(","))
+        setOrRemove(K.DECKS_LABEL, s.includedDecksLabel)
+        this[K.REMINDER_ON] = s.reminderEnabled
+        this[K.REMINDER_H] = s.reminderHour
+        this[K.REMINDER_M] = s.reminderMinute
+        setOrRemove(K.REMINDER_DAY, s.reminderLastDay?.toEpochDay())
+        setOrRemove(K.ANKI_ROLLOVER, s.ankiRolloverHint)
         setOrRemove(K.METHOD, s.method?.name)
         this[K.ONBOARDED] = s.onboarded
         this[K.IMPORTED] = s.historyImported

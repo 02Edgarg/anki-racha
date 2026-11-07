@@ -4,7 +4,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import dev.ankiracha.ui.components.AppIcons
+import dev.ankiracha.widget.WidgetInputs
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,7 +47,6 @@ import dev.ankiracha.data.Settings
 import dev.ankiracha.data.anki.AnkiContract
 import dev.ankiracha.data.anki.AnkiStatus
 import dev.ankiracha.domain.FlameState
-import dev.ankiracha.isDebugBuild
 import dev.ankiracha.ui.AnkiIntents
 import dev.ankiracha.ui.StatusText
 import dev.ankiracha.ui.components.Card
@@ -57,12 +65,12 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /**
- * Pantalla de inicio provisional: muestra el estado que dibujará el widget (Fase 3) y el
- * estado "Error" con su solución. Sincroniza cada vez que se abre. Mientras llega la pantalla
- * de ajustes (Fase 6), aquí está "Resincronizar historial".
+ * Pantalla de inicio: muestra el estado que dibuja el widget y el estado "Error" con su
+ * solución. Sincroniza cada vez que se abre. Importar, mazos, reglas y depuración están en
+ * Ajustes (engrane arriba a la derecha).
  */
 @Composable
-fun HomeScreen(onOpenDebug: () -> Unit, onOpenImport: () -> Unit) {
+fun HomeScreen(onOpenSettings: () -> Unit) {
     val context = LocalContext.current
     val c = context.container
     val scope = rememberCoroutineScope()
@@ -97,7 +105,18 @@ fun HomeScreen(onOpenDebug: () -> Unit, onOpenImport: () -> Unit) {
             .padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Anki Racha", color = TextoPrincipal, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Anki Racha",
+                color = TextoPrincipal,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            Box(Modifier.clip(CircleShape).clickable(onClick = onOpenSettings).padding(10.dp)) {
+                Icon(AppIcons.Gear, contentDescription = "Ajustes", tint = TextoPrincipal, modifier = Modifier.size(26.dp))
+            }
+        }
 
         val r = result
         val state = r?.recompute?.result?.state
@@ -137,7 +156,7 @@ fun HomeScreen(onOpenDebug: () -> Unit, onOpenImport: () -> Unit) {
                 }
                 Card {
                     Text(
-                        "Todos los mazos · ${r.pending ?: "—"} pend.",
+                        "${WidgetInputs.scopeLabel(settings?.includedDecks, settings?.includedDecksLabel)} · ${r.pending ?: "—"} pend.",
                         color = TextoSecundario,
                         fontSize = 14.sp,
                     )
@@ -198,14 +217,7 @@ fun HomeScreen(onOpenDebug: () -> Unit, onOpenImport: () -> Unit) {
 
         Spacer(Modifier.height(4.dp))
         SecondaryButton(if (busy) "Leyendo…" else "Actualizar", ::refresh, enabled = !busy)
-        SecondaryButton(
-            if (settings?.historyImported == true) "Resincronizar historial" else "Importar historial",
-            onOpenImport,
-        )
         TextButton(onClick = { AnkiIntents.openAnkiDroid(context) }) { Text("Abrir AnkiDroid", color = Hielo) }
-        if (context.isDebugBuild) {
-            TextButton(onClick = onOpenDebug) { Text("Depuración", color = TextoSecundario) }
-        }
     }
 }
 

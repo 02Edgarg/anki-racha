@@ -5,7 +5,10 @@ import dev.ankiracha.data.db.DayUpdate
 import dev.ankiracha.data.db.StreakDao
 import dev.ankiracha.domain.Rules
 import dev.ankiracha.domain.StreakEngine
+import dev.ankiracha.domain.StreakEvent
 import dev.ankiracha.domain.StreakResult
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
@@ -63,7 +66,7 @@ class StreakRepository(
      * última lectura, el widget muestra exactamente lo que se sabe y detecta que el estado
      * es de un día anterior.
      */
-    suspend fun snapshot(atMs: Long): StreakResult = mutex.withLock {
+    override suspend fun snapshot(atMs: Long): StreakResult = mutex.withLock {
         StreakEngine.compute(
             days = dao.allDays().map { it.toFact() },
             rules = rules(),
@@ -86,12 +89,39 @@ class StreakRepository(
         return UnseenEvents(events, lastId)
     }
 
+    override suspend fun rebuild(atMs: Long): Recompute = mutex.withLock {
+        val currentRules = rules()
+        val result = StreakEngine.compute(
+            days = dao.allDays().map { it.toFact() }.withoutOutcomes(),
+            rules = currentRules,
+            now = Instant.ofEpochMilli(atMs),
+            zone = clock().zone,
+            lastClosedDay = dao.lastClosedDay(),
+        )
+        val newEvents = dao.replaceResult(result.resolutions, result.events, clock().millis())
+        Recompute(result, newEvents)
+    }
+
+    override suspend fun preview(rules: Rules, atMs: Long): StreakResult = mutex.withLock {
+        StreakEngine.compute(
+            days = dao.allDays().map { it.toFact() }.withoutOutcomes(),
+            rules = rules,
+            now = Instant.ofEpochMilli(atMs),
+            zone = clock().zone,
+            lastClosedDay = dao.lastClosedDay(),
+        )
+    }
+
+    /** Historial de eventos para Ajustes, del más reciente al más viejo. */
+    fun recentEvents(limit: Int): Flow<List<StreakEvent>> =
+        dao.observeRecentEvents(limit).map { rows -> rows.map { it.toDomain() } }
+
     /** Último `streak_events.id` guardado (0 si no hay eventos). */
-    suspend fun maxEventId(): Long = dao.maxEventId()
+    override suspend fun maxEventId(): Long = dao.maxEventId()
 
     /** "Restablecer datos" en Ajustes. */
-    suspend fun reset() = mutex.withLock { dao.clearAll() }
+    override suspend fun reset() = mutex.withLock { dao.clearAll() }
 }
 
 /** Eventos sin mostrar en la pantalla de toque y el último id leído (para marcarlos como vistos). */
-data class UnseenEvents(val events: List<dev.ankiracha.domain.StreakEvent>, val lastId: Long)
+data class UnseenEvents(val events: List<StreakEvent>, val lastId: Long)

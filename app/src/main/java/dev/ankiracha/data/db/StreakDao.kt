@@ -93,6 +93,24 @@ abstract class StreakDao {
         return events.filterIndexed { i, _ -> ids[i] != -1L }
     }
 
+    @Query("UPDATE day_records SET outcome = NULL, streakAfter = NULL, freezersAfter = NULL")
+    abstract suspend fun clearResolutions()
+
+    /**
+     * Cambio de reglas: borra resoluciones y eventos y guarda el resultado nuevo, todo en una
+     * transacción (el widget nunca ve un historial a medias). Devuelve todos los eventos.
+     */
+    @Transaction
+    open suspend fun replaceResult(
+        resolutions: List<DayResolution>,
+        events: List<StreakEvent>,
+        nowMs: Long,
+    ): List<StreakEvent> {
+        clearEvents()
+        clearResolutions()
+        return saveResult(resolutions, events, nowMs)
+    }
+
     // ---------- Restablecer ----------
 
     @Query("DELETE FROM day_records")
