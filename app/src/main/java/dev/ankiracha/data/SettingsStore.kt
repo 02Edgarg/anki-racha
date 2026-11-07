@@ -1,0 +1,106 @@
+package dev.ankiracha.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import dev.ankiracha.data.anki.AnkiStatus
+import dev.ankiracha.data.anki.DetectionMethod
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+
+private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+
+/** [SettingsRepo] sobre DataStore Preferences. */
+class SettingsStore(context: Context) : SettingsRepo {
+
+    private val store = context.applicationContext.settingsDataStore
+
+    override val settings: Flow<Settings> = store.data.map { it.toSettings() }
+
+    override suspend fun current(): Settings = settings.first()
+
+    override suspend fun update(transform: (Settings) -> Settings) {
+        store.edit { prefs ->
+            val updated = transform(prefs.toSettings())
+            prefs.write(updated)
+        }
+    }
+
+    private object K {
+        val ROLLOVER = intPreferencesKey("rollover_hour")
+        /** −1 = sin tope. */
+        val CAP = intPreferencesKey("freezer_cap")
+        val MILESTONE = intPreferencesKey("milestone_days")
+        val COMPLETE_BONUS = booleanPreferencesKey("complete_bonus")
+        val AWARDS_START = longPreferencesKey("freezer_awards_start_epoch_day")
+        val TAP_MS = intPreferencesKey("tap_duration_ms")
+        val MANUAL = booleanPreferencesKey("manual_signal")
+        /** Ausente = "Todos"; si no, IDs separados por comas (puede ser vacío). */
+        val DECKS = stringPreferencesKey("included_decks")
+        val METHOD = stringPreferencesKey("detection_method")
+        val ONBOARDED = booleanPreferencesKey("onboarded")
+        val IMPORTED = booleanPreferencesKey("history_imported")
+        val LAST_SYNC_DAY = longPreferencesKey("last_sync_epoch_day")
+        val LAST_STATUS = stringPreferencesKey("last_status")
+        val LAST_SYNC_AT = longPreferencesKey("last_sync_at_ms")
+        val LAST_PENDING = intPreferencesKey("last_pending")
+    }
+
+    private fun Preferences.toSettings(): Settings {
+        val d = Settings()
+        return Settings(
+            rolloverHour = this[K.ROLLOVER] ?: d.rolloverHour,
+            freezerCap = when (val cap = this[K.CAP]) {
+                null -> d.freezerCap
+                -1 -> null
+                else -> cap
+            },
+            milestoneDays = this[K.MILESTONE] ?: d.milestoneDays,
+            completeBonus = this[K.COMPLETE_BONUS] ?: d.completeBonus,
+            freezerAwardsStart = this[K.AWARDS_START]?.let(LocalDate::ofEpochDay),
+            tapDurationMs = this[K.TAP_MS] ?: d.tapDurationMs,
+            manualSignal = this[K.MANUAL] ?: d.manualSignal,
+            includedDecks = this[K.DECKS]?.let { raw ->
+                raw.split(',').mapNotNull { it.trim().toLongOrNull() }.toSet()
+            },
+            method = this[K.METHOD]?.let { name -> DetectionMethod.entries.firstOrNull { it.name == name } },
+            onboarded = this[K.ONBOARDED] ?: false,
+            historyImported = this[K.IMPORTED] ?: false,
+            lastSyncDay = this[K.LAST_SYNC_DAY]?.let(LocalDate::ofEpochDay),
+            lastStatus = this[K.LAST_STATUS]?.let { name -> AnkiStatus.entries.firstOrNull { it.name == name } },
+            lastSyncAtMs = this[K.LAST_SYNC_AT],
+            lastPending = this[K.LAST_PENDING],
+        )
+    }
+
+    private fun MutablePreferences.write(s: Settings) {
+        this[K.ROLLOVER] = s.rolloverHour
+        this[K.CAP] = s.freezerCap ?: -1
+        this[K.MILESTONE] = s.milestoneDays
+        this[K.COMPLETE_BONUS] = s.completeBonus
+        setOrRemove(K.AWARDS_START, s.freezerAwardsStart?.toEpochDay())
+        this[K.TAP_MS] = s.tapDurationMs
+        this[K.MANUAL] = s.manualSignal
+        setOrRemove(K.DECKS, s.includedDecks?.sorted()?.joinToString(","))
+        setOrRemove(K.METHOD, s.method?.name)
+        this[K.ONBOARDED] = s.onboarded
+        this[K.IMPORTED] = s.historyImported
+        setOrRemove(K.LAST_SYNC_DAY, s.lastSyncDay?.toEpochDay())
+        setOrRemove(K.LAST_STATUS, s.lastStatus?.name)
+        setOrRemove(K.LAST_SYNC_AT, s.lastSyncAtMs)
+        setOrRemove(K.LAST_PENDING, s.lastPending)
+    }
+
+    private fun <T> MutablePreferences.setOrRemove(key: Preferences.Key<T>, value: T?) {
+        if (value == null) remove(key) else this[key] = value
+    }
+}
