@@ -21,4 +21,3 @@ keystore.properties
 # APK publicados en Releases, no en el código
 *.apk
 
-/docs
