@@ -11,7 +11,7 @@ plugins {
 // tools/crear_llave.sh los crea. Sin ellos, assembleRelease falla con un mensaje claro.
 // Versión: solo se edita appVersion. versionCode sale de ella (1.2.3 → 10203), así siempre
 // sube junto con la versión y Android acepta la actualización. Cada parte va de 0 a 99.
-val appVersion = "1.0.0"
+val appVersion = "1.0.1"
 val appVersionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
     require(minor in 0..99 && patch in 0..99) { "Versión inválida: $appVersion (menor y parche de 0 a 99)" }
     major * 10_000 + minor * 100 + patch
