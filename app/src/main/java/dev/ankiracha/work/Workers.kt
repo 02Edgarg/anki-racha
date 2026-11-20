@@ -37,11 +37,15 @@ class SampleWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 class DayCloseWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val c = applicationContext.container
-        val s = c.settings.current()
-        if (!s.onboarded) return Result.success()
-        c.sync.sync(AnkiSync.Trigger.CORTE)
-        WidgetUpdater.update(applicationContext)
-        WorkScheduler.scheduleDayClose(applicationContext, s.toRules().rolloverHour)
+        if (!c.settings.current().onboarded) return Result.success()
+        try {
+            c.sync.sync(AnkiSync.Trigger.CORTE)
+            WidgetUpdater.update(applicationContext)
+        } finally {
+            // Siempre se reprograma: si la sincronización lanza algo inesperado, el cierre del
+            // día no debe quedarse sin programar hasta el siguiente arranque de la app.
+            WorkScheduler.scheduleDayClose(applicationContext, c.settings.current().toRules().rolloverHour)
+        }
         return Result.success()
     }
 }
