@@ -121,6 +121,11 @@ data class WidgetModel(
     val visual: WidgetVisual,
     /** Arriba a la izquierda: alcance o "Anki Racha" en error. */
     val headerLeft: String,
+    /**
+     * [headerLeft] para el 2×2, donde junto a "Todo listo" no cabe "Todos los mazos" y se
+     * cortaba en "Todos los ma…". Los nombres de mazo se quedan igual (y se cortan si no caben).
+     */
+    val headerLeftShort: String = headerLeft,
     /** Arriba a la derecha: "106 pend.", "Todo listo" o "sin datos". */
     val headerRight: String,
     /** `headerRight` va en dorado ("Todo listo"). */
@@ -195,6 +200,7 @@ object WidgetModels {
         return WidgetModel(
             visual = visual,
             headerLeft = input.scopeLabel,
+            headerLeftShort = shortScope(input.scopeLabel),
             headerRight = when {
                 complete -> "Todo listo"
                 input.pending == null -> "—"
@@ -216,6 +222,11 @@ object WidgetModels {
             stale = stale,
         )
     }
+
+    /** "Todos los mazos" → "Todos"; cualquier otro alcance se queda igual. */
+    internal fun shortScope(scope: String): String = if (scope == ALL_DECKS) "Todos" else scope
+
+    private const val ALL_DECKS = "Todos los mazos"
 
     private fun errorModel(input: WidgetInput, problem: WidgetProblem) = WidgetModel(
         visual = WidgetVisual.ERROR,

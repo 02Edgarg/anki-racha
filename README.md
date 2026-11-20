@@ -16,11 +16,9 @@ AnkiDroid, al estilo de las rachas de las apps de idiomas. Lee tus mazos directo
 teléfono con la API de AnkiDroid: **no usa internet, AnkiWeb ni cuentas**, y nunca modifica
 tus tarjetas.
 
-<!-- Captura del widget: guarda una imagen en docs/captura-widget.png y quita este comentario.
 <p align="center">
-  <img src="docs/captura-widget.png" width="300" alt="El widget en la pantalla de inicio">
+  <img src="docs/captura-widget.png" width="270" alt="El widget 2×2 con una racha de 17 días, la flama completa y 6 congeladores">
 </p>
--->
 
 - Widget de 2×1, 2×2 y 4×2 con flama animada: apagada, encendida, completa, congelada, sin racha y error.
 - Congeladores: +1 cada N días de racha y +1 por terminar todo; se gastan solos en los días sin estudio.
