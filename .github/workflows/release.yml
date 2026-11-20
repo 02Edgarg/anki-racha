@@ -4,7 +4,7 @@ name: Publicar versión
 # en Releases con AnkiRacha-1.2.3.apk. El borrador se revisa y se publica a mano.
 #
 # Secrets del repositorio (Settings → Secrets and variables → Actions):
-#   KEYSTORE_BASE64     anki-racha.jks en base64:  base64 -w0 anki-racha.jks
+#   KEYSTORE_BASE64     anki-racha.jks en base64:  base64 -w0 anki-racha.jks  (macOS: base64 -i)
 #   KEYSTORE_PASSWORD   storePassword de keystore.properties
 #   KEY_ALIAS           keyAlias (anki-racha)
 #   KEY_PASSWORD        keyPassword
@@ -57,7 +57,15 @@ jobs:
             exit 1
           fi
           umask 077
-          echo "$KEYSTORE_BASE64" | base64 -d > anki-racha.jks
+          # Tolera saltos de línea, espacios y los encabezados -----BEGIN/END----- de certutil.
+          if ! printf '%s' "$KEYSTORE_BASE64" | grep -v -- '-----' | tr -d '[:space:]' | base64 -d > anki-racha.jks; then
+            echo "::error::KEYSTORE_BASE64 no es base64 válido. Genéralo con: base64 -w0 anki-racha.jks (Linux), base64 -i anki-racha.jks (macOS) o certutil -encode (Windows)"
+            exit 1
+          fi
+          if ! keytool -list -keystore anki-racha.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null 2>&1; then
+            echo "::error::La llave no abre con KEYSTORE_PASSWORD o no tiene el alias KEY_ALIAS. Revisa esos secrets y que KEYSTORE_BASE64 sea el archivo anki-racha.jks completo."
+            exit 1
+          fi
           {
             echo "storeFile=anki-racha.jks"
             echo "storePassword=$KEYSTORE_PASSWORD"
