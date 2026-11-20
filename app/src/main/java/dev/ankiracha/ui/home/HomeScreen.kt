@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.clip
 import dev.ankiracha.ui.components.AppIcons
 import dev.ankiracha.widget.WidgetInputs
+import dev.ankiracha.widget.WidgetModels
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -185,14 +186,14 @@ fun HomeScreen(onOpenSettings: () -> Unit) {
                     )
                     val cap = settings?.freezerCap
                     Text(
-                        if (cap != null) "${state.freezers} de $cap congeladores" else "${state.freezers} congeladores",
+                        WidgetModels.freezersText(state.freezers, cap),
                         color = Hielo,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (state.cardsToday > 0) {
                         Text(
-                            "≈ ${state.cardsToday} tarjetas hechas hoy",
+                            WidgetModels.cardsLine(state.cardsToday),
                             color = TextoSecundario,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth(),

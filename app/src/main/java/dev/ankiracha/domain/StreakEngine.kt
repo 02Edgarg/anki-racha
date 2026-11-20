@@ -1,5 +1,6 @@
 package dev.ankiracha.domain
 
+import dev.ankiracha.text.Plurals
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -128,7 +129,7 @@ object StreakEngine {
                     streak = 0
                     events += event(
                         date, EventType.RACHA_ROTA, Motivo.DIA_SIN_ESTUDIO, 0,
-                        detail = if (lost == 1) "Racha de 1 día" else "Racha de $lost días",
+                        detail = "Racha de ${Plurals.days(lost)}",
                     )
                 }
             }

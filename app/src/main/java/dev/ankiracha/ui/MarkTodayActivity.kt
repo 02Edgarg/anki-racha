@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
 import dev.ankiracha.MainActivity
 import dev.ankiracha.container
+import dev.ankiracha.text.Plurals
 import dev.ankiracha.ui.components.Card
 import dev.ankiracha.ui.components.PrimaryButton
 import dev.ankiracha.ui.components.SecondaryButton
@@ -139,8 +140,7 @@ class MarkTodayActivity : ComponentActivity() {
             val state = result?.recompute?.result?.state
             ui = Ui.Done(
                 when {
-                    state != null -> "Hoy cuenta como estudiado. Racha: ${state.streak} " +
-                        (if (state.streak == 1) "día." else "días.")
+                    state != null -> "Hoy cuenta como estudiado. Racha: ${Plurals.days(state.streak)}."
                     else -> "La marca quedó guardada; contará cuando Anki Racha vuelva a leer AnkiDroid."
                 },
             )

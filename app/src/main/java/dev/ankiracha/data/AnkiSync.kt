@@ -253,8 +253,12 @@ class AnkiSync(
     companion object {
         /** Días cerrados que siempre se revisan al cerrar el día (Fase 0, decisión 3). */
         const val RECHECK_WINDOW = 2
-        /** Tope de días a revisar si el teléfono pasó mucho tiempo sin sincronizar. */
-        const val MAX_RECHECK_DAYS = 30
+        /**
+         * Tope de días a revisar si el teléfono pasó mucho tiempo sin sincronizar, o si el
+         * respaldo importado es viejo. Los días más allá del tope se cerrarían sin datos (sin
+         * estudio), así que es amplio: una consulta por día, y solo ocurre en esos casos.
+         */
+        const val MAX_RECHECK_DAYS = 365
         const val MAX_BACKFILL_DAYS = 3650
 
         /**

@@ -6,6 +6,7 @@ import dev.ankiracha.domain.FlameState
 import dev.ankiracha.domain.Motivo
 import dev.ankiracha.domain.StreakEvent
 import dev.ankiracha.domain.StreakState
+import dev.ankiracha.text.Plurals
 import dev.ankiracha.ui.StatusText
 import dev.ankiracha.widget.FreezerSlot
 import dev.ankiracha.widget.WidgetModels
@@ -351,7 +352,7 @@ object TapModels {
             headline = "¡Terminaste todo!",
             body = when {
                 gained -> "No quedan tarjetas pendientes en tus mazos. Guarda este congelador para un día difícil."
-                lost -> "No quedan tarjetas pendientes. Ya tienes ${cap ?: state.freezers} congeladores, así que este se perdió."
+                lost -> "No quedan tarjetas pendientes. Ya tienes ${Plurals.freezers(cap ?: state.freezers)}, así que este se perdió."
                 else -> "No quedan tarjetas pendientes en tus mazos."
             },
             footer = "Racha de ${days(state.streak)} · día completo",
@@ -366,7 +367,7 @@ object TapModels {
             kind = SceneKind.FREEZER_SPENT,
             anim = TapAnim.FREEZER_SPENT,
             accent = Accent.HIELO,
-            chip = Chip(if (n == 1) "−1 congelador" else "−$n congeladores", ChipIcon.ESCUDO, Accent.HIELO),
+            chip = Chip("−${Plurals.freezers(n)}", ChipIcon.ESCUDO, Accent.HIELO),
             number = last.streakAfter,
             headline = "Racha salvada",
             body = if (n == 1) {
@@ -420,13 +421,13 @@ object TapModels {
             overflow = overflow,
             freezerText = WidgetModels.freezersText(state.freezers, cap),
             cardsValue = if (state.studiedToday) "≈ ${state.cardsToday}" else null,
-            cardsLabel = if (state.cardsToday == 1) "tarjeta hoy" else "tarjetas hoy",
+            cardsLabel = Plurals.of(state.cardsToday, "tarjeta hoy", "tarjetas hoy"),
         )
     }
 
     // ---------------------------------------------------------------- Textos
 
-    fun days(n: Int) = if (n == 1) "1 día" else "$n días"
+    fun days(n: Int) = Plurals.days(n)
 
     private val MONTHS = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
 

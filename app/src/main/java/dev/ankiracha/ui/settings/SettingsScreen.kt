@@ -56,6 +56,7 @@ import dev.ankiracha.data.Settings
 import dev.ankiracha.data.anki.AnkiContract
 import dev.ankiracha.data.anki.AnkiStatus
 import dev.ankiracha.isDebugBuild
+import dev.ankiracha.text.Plurals
 import dev.ankiracha.ui.AnkiIntents
 import dev.ankiracha.ui.StatusText
 import dev.ankiracha.ui.components.AppIcons
@@ -342,7 +343,7 @@ fun SettingsScreen(
             min = 1,
             max = SettingsTexts.CAP_MAX,
             unlimitedLabel = "Sin tope",
-            unit = { if (it == 1) "congelador" else "congeladores" },
+            unit = { Plurals.of(it, "congelador", "congeladores") },
             onConfirm = { cap ->
                 editCap = false
                 changeRules { it.copy(freezerCap = cap) }
@@ -357,7 +358,7 @@ fun SettingsScreen(
             initial = s.milestoneDays,
             min = 1,
             max = SettingsTexts.MILESTONE_MAX,
-            unit = { if (it == 1) "día de racha" else "días de racha" },
+            unit = { Plurals.of(it, "día de racha", "días de racha") },
             onConfirm = { days ->
                 editMilestone = false
                 if (days != null) changeRules { it.copy(milestoneDays = days) }
@@ -561,5 +562,5 @@ private fun RolloverDialog(current: Int, ankiHour: Int?, onPick: (Int) -> Unit, 
 /** Etiqueta corta de la selección de mazos para la fila de Ajustes. */
 internal fun decksValue(s: Settings): String {
     val included = s.includedDecks ?: return "Todos"
-    return s.includedDecksLabel ?: if (included.size == 1) "1 mazo" else "${included.size} mazos"
+    return s.includedDecksLabel ?: Plurals.count(included.size, "mazo", "mazos")
 }

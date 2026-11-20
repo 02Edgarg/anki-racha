@@ -10,6 +10,7 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import dev.ankiracha.R
+import dev.ankiracha.text.Plurals
 
 /**
  * Traduce un [WidgetModel] a RemoteViews. No lee datos ni decide nada: todo lo que cambia
@@ -190,7 +191,7 @@ object WidgetViews {
     /** Lo que lee TalkBack al enfocar el widget. */
     internal fun describe(model: WidgetModel): String = when (model.visual) {
         WidgetVisual.ERROR -> "Anki Racha: ${model.problem?.title}. ${model.problem?.detail}"
-        else -> "Racha de ${model.streak} ${if (model.streak == 1) "día" else "días"}. " +
+        else -> "Racha de ${Plurals.days(model.streak)}. " +
             "${model.headline.replace('\n', ' ')}. ${model.freezersText}. ${model.headerRight}"
     }
 

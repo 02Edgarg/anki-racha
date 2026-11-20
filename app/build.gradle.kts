@@ -9,6 +9,14 @@ plugins {
 
 // Llave de firma del APK release (Fase 7). keystore.properties y el .jks NO van al repo;
 // tools/crear_llave.sh los crea. Sin ellos, assembleRelease falla con un mensaje claro.
+// Versión: solo se edita appVersion. versionCode sale de ella (1.2.3 → 10203), así siempre
+// sube junto con la versión y Android acepta la actualización. Cada parte va de 0 a 99.
+val appVersion = "1.0.0"
+val appVersionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+    require(minor in 0..99 && patch in 0..99) { "Versión inválida: $appVersion (menor y parche de 0 a 99)" }
+    major * 10_000 + minor * 100 + patch
+}
+
 val keystoreFile = rootProject.file("keystore.properties")
 val keystore = Properties().apply {
     if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) }
@@ -24,8 +32,8 @@ android {
         applicationId = "dev.ankiracha"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

@@ -351,7 +351,8 @@ class AnkiSyncTest {
         assertEquals(2, AnkiSync.daysToRecheck(today, today, force = true))
         assertEquals(2, AnkiSync.daysToRecheck(day(9), today, force = false))
         assertEquals(5, AnkiSync.daysToRecheck(day(5), today, force = false))
-        assertEquals(30, AnkiSync.daysToRecheck(today.minusDays(400), today, force = false))
+        assertEquals(40, AnkiSync.daysToRecheck(today.minusDays(40), today, force = false))
+        assertEquals(365, AnkiSync.daysToRecheck(today.minusDays(400), today, force = false))
         // Reloj hacia atrás: el último día sincronizado queda "en el futuro".
         assertEquals(0, AnkiSync.daysToRecheck(day(11), today, force = false))
     }
@@ -362,8 +363,10 @@ class AnkiSyncTest {
         assertEquals(6, AnkiSync.daysToRecheck(today, today, force = true, minDays = 6))
         // Respaldo de hoy: la ventana normal.
         assertEquals(2, AnkiSync.daysToRecheck(today, today, force = true, minDays = 0))
+        // Respaldo de hace 3 meses: se revisan todos.
+        assertEquals(90, AnkiSync.daysToRecheck(today, today, force = true, minDays = 90))
         // Nunca más del tope.
-        assertEquals(30, AnkiSync.daysToRecheck(today, today, force = true, minDays = 90))
+        assertEquals(365, AnkiSync.daysToRecheck(today, today, force = true, minDays = 500))
     }
 
     @Test fun importacionRevisaLosDiasDesdeElRespaldo() = runTest {

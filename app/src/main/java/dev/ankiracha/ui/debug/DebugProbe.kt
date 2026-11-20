@@ -5,6 +5,7 @@ import dev.ankiracha.data.anki.AnkiStatus
 import dev.ankiracha.data.anki.AnkiUnavailableException
 import dev.ankiracha.data.anki.Decks
 import dev.ankiracha.data.anki.SearchRejectedException
+import dev.ankiracha.text.Plurals
 
 /**
  * Pruebas de la checklist de la Fase 0 ("Checklist para el teléfono"). Hace falta dentro de
@@ -44,10 +45,10 @@ class DebugProbe(
             }
 
             val (today, todayMs) = timed { source.cardsAnsweredOn(0, null) }
-            out += Check("prop:rated=0 (hoy)", "$today tarjetas", ok = null, ms = todayMs)
+            out += Check("prop:rated=0 (hoy)", Plurals.cards(today), ok = null, ms = todayMs)
             for (k in 1..2) {
                 val (n, ms) = timed { source.cardsAnsweredOn(k, null) }
-                out += Check("prop:rated=-$k", "$n tarjetas", ms = ms)
+                out += Check("prop:rated=-$k", Plurals.cards(n), ms = ms)
             }
 
             val (back, backMs) = timed {
