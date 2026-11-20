@@ -7,6 +7,7 @@ import dev.ankiracha.domain.DayOutcome
 import dev.ankiracha.domain.EventType
 import dev.ankiracha.domain.Motivo
 import dev.ankiracha.domain.StreakEvent
+import dev.ankiracha.text.Plurals
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -116,7 +117,7 @@ object SettingsTexts {
         return buildString {
             append("Las reglas se aplican a todo tu historial. ")
             append("Con este cambio tu racha pasaría de ${before.streak} a ${after.streak} ")
-            append(if (after.streak == 1) "día" else "días")
+            append(Plurals.of(after.streak, "día", "días"))
             append(": algún día sin estudio ya no tendría congelador. ")
             append("Congeladores: ${before.freezers} → ${after.freezers}.")
         }
@@ -139,10 +140,7 @@ object EventTexts {
 
     fun describe(e: StreakEvent): EventLine {
         val streak = "racha ${e.streakAfter}"
-        val freezers = when (e.freezersAfter) {
-            1 -> "1 congelador"
-            else -> "${e.freezersAfter} congeladores"
-        }
+        val freezers = Plurals.freezers(e.freezersAfter)
         return when (e.type) {
             EventType.CONGELADOR_GANADO -> EventLine(
                 "Congelador ganado",
@@ -176,7 +174,7 @@ object EventTexts {
     /** Eventos guardados antes de la Fase 6 dicen "Racha de 1 días". */
     internal fun fixPlural(detail: String) = detail.replace(Regex("""\b1 días\b"""), "1 día")
 
-    private fun days(n: Int) = if (n == 1) "1 día" else "$n días"
+    private fun days(n: Int) = Plurals.days(n)
 
     /** "CONGELADO→ESTUDIADO" → "De congelado a estudiado". */
     internal fun correction(detail: String?): String {

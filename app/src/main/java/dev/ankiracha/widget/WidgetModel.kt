@@ -2,6 +2,7 @@ package dev.ankiracha.widget
 
 import dev.ankiracha.domain.FlameState
 import dev.ankiracha.domain.StreakState
+import dev.ankiracha.text.Plurals
 import java.time.LocalDate
 
 /*
@@ -202,7 +203,7 @@ object WidgetModels {
             headerRightGold = complete,
             streak = state.streak,
             streakLabel = "DÍAS DE RACHA",
-            streakLabelShort = if (state.streak == 1) "DÍA" else "DÍAS",
+            streakLabelShort = Plurals.of(state.streak, "DÍA", "DÍAS"),
             freezers = state.freezers,
             slots = if (showInvitation) emptyList() else slots.first,
             slotsOverflow = if (showInvitation) null else slots.second,
@@ -259,14 +260,12 @@ object WidgetModels {
 
     internal fun freezersText(freezers: Int, cap: Int?): String = when {
         cap != null -> "$freezers de $cap congeladores"
-        freezers == 1 -> "1 congelador"
-        else -> "$freezers congeladores"
+        else -> Plurals.freezers(freezers)
     }
 
     internal fun cardsLine(cards: Int): String = when {
         cards <= 0 -> "Sigue cuando quieras"
-        cards == 1 -> "≈ 1 tarjeta hecha hoy"
-        else -> "≈ $cards tarjetas hechas hoy"
+        else -> "≈ ${Plurals.count(cards, "tarjeta hecha", "tarjetas hechas")} hoy"
     }
 
     /** "Termina antes de las 4:00", "de la 1:00", "de medianoche". */

@@ -4,6 +4,7 @@ import dev.ankiracha.data.Settings
 import dev.ankiracha.data.anki.AnkiStatus
 import dev.ankiracha.domain.AnkiDayCalendar
 import dev.ankiracha.domain.StreakState
+import dev.ankiracha.text.Plurals
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -68,7 +69,7 @@ object ReminderPolicy {
     const val TITLE = "¡Te falta tu racha de hoy!"
 
     fun text(state: StreakState, rolloverHour: Int): String {
-        val days = if (state.streak == 1) "1 día" else "${state.streak} días"
+        val days = Plurals.days(state.streak)
         val limit = "Repasa antes de las $rolloverHour:00"
         return when (state.freezers) {
             0 -> "$limit para no perder tu racha de $days."
