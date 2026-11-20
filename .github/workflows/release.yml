@@ -1,0 +1,86 @@
+name: Publicar versión
+
+# Al subir una etiqueta v1.2.3: prueba, compila el APK firmado y crea un borrador de versión
+# en Releases con AnkiRacha-1.2.3.apk. El borrador se revisa y se publica a mano.
+#
+# Secrets del repositorio (Settings → Secrets and variables → Actions):
+#   KEYSTORE_BASE64     anki-racha.jks en base64:  base64 -w0 anki-racha.jks
+#   KEYSTORE_PASSWORD   storePassword de keystore.properties
+#   KEY_ALIAS           keyAlias (anki-racha)
+#   KEY_PASSWORD        keyPassword
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: APK firmado
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: La etiqueta coincide con appVersion
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(sed -n 's/^val appVersion = "\(.*\)"$/\1/p' app/build.gradle.kts)"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::La etiqueta es v$tag pero appVersion en app/build.gradle.kts es $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Llave de firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Faltan secrets de la llave (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD)"
+            exit 1
+          fi
+          umask 077
+          echo "$KEYSTORE_BASE64" | base64 -d > anki-racha.jks
+          {
+            echo "storeFile=anki-racha.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Pruebas unitarias
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Compilar APK release
+        run: |
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "AnkiRacha-$VERSION.apk"
+
+      - name: Borrar la llave del runner
+        if: always()
+        run: rm -f anki-racha.jks keystore.properties
+
+      - name: Borrador de versión
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Anki Racha ${{ env.VERSION }}
+          draft: true
+          generate_release_notes: true
+          files: AnkiRacha-${{ env.VERSION }}.apk

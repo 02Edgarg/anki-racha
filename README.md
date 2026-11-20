@@ -174,15 +174,21 @@ racha y los congeladores (la racha se recupera reimportando el respaldo).
 
 ### Publicar una versión nueva
 
-1. Sube `versionCode` y `versionName` en `app/build.gradle.kts`.
+1. Sube `appVersion` en `app/build.gradle.kts` (el `versionCode` sale solo: `1.2.3` → `10203`).
 2. Compila con `./gradlew assembleRelease` y prueba el APK en el teléfono.
-3. Crea la etiqueta y la versión con el APK adjunto:
+3. Fusiona a `main`, crea la etiqueta y súbela:
 
 ```bash
-cp app/build/outputs/apk/release/app-release.apk AnkiRacha-1.0.1.apk
 git tag v1.0.1 && git push origin v1.0.1
-gh release create v1.0.1 AnkiRacha-1.0.1.apk --title "Anki Racha 1.0.1" --notes "Qué cambió"
 ```
+
+El workflow **Publicar versión** (`.github/workflows/release.yml`) revisa que la etiqueta
+coincida con `appVersion`, corre las pruebas, compila el APK firmado y deja un **borrador** en
+Releases con `AnkiRacha-1.0.1.apk`. Revisa las notas y publícalo.
+
+Una sola vez, guarda la llave como secrets del repositorio (**Settings → Secrets and variables
+→ Actions**): `KEYSTORE_BASE64` (salida de `base64 -w0 anki-racha.jks`), `KEYSTORE_PASSWORD`,
+`KEY_ALIAS` y `KEY_PASSWORD`, con los valores de `keystore.properties`.
 
 ### Versión debug (para desarrollar)
 
