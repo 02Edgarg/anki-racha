@@ -79,7 +79,7 @@ object WidgetViews {
     }
 
     private fun RemoteViews.normal(context: Context, model: WidgetModel, error: Boolean) {
-        header(context, model)
+        header(context, model, short = true)
         setViewVisibility(R.id.streak_box, if (error) View.GONE else View.VISIBLE)
         setViewVisibility(R.id.error_box, if (error) View.VISIBLE else View.GONE)
         if (error) {
@@ -110,8 +110,8 @@ object WidgetViews {
         setTextViewText(R.id.freezers_text, model.freezersText)
     }
 
-    private fun RemoteViews.header(context: Context, model: WidgetModel) {
-        setTextViewText(R.id.header_left, model.headerLeft)
+    private fun RemoteViews.header(context: Context, model: WidgetModel, short: Boolean = false) {
+        setTextViewText(R.id.header_left, if (short) model.headerLeftShort else model.headerLeft)
         setTextViewText(R.id.header_right, model.headerRight)
         setTextColor(
             R.id.header_right,

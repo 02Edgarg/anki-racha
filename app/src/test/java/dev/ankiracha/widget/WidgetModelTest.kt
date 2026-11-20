@@ -64,6 +64,7 @@ class WidgetModelTest {
         val m = WidgetModels.build(input(state(FlameState.APAGADA, streak = 3, freezers = 3)))
         assertEquals(WidgetVisual.APAGADA, m.visual)
         assertEquals("Todos los mazos", m.headerLeft)
+        assertEquals("Todos", m.headerLeftShort)
         assertEquals("106 pend.", m.headerRight)
         assertEquals(3, m.streak)
         assertEquals(listOf(L, L, L, V, V), m.slots)
@@ -226,5 +227,13 @@ class WidgetModelTest {
         assertEquals(WidgetVisual.ENCENDIDA, m.visual)
         assertEquals(4, m.streak)
         assertEquals("≈ 1 tarjeta hecha hoy", m.subline)
+    }
+
+    @Test fun `encabezado corto del 2x2`() {
+        assertEquals("Todos", WidgetModels.shortScope("Todos los mazos"))
+        assertEquals("Kanji", WidgetModels.shortScope("Kanji"))
+        assertEquals("3 mazos", WidgetModels.shortScope("3 mazos"))
+        val error = WidgetModels.build(input(null))
+        assertEquals("Anki Racha", error.headerLeftShort)
     }
 }
