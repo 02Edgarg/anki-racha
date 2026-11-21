@@ -49,6 +49,7 @@ import dev.ankiracha.importer.ImportState
 import dev.ankiracha.isDebugBuild
 import dev.ankiracha.ui.AnkiIntents
 import dev.ankiracha.ui.StatusText
+import dev.ankiracha.ui.UnusedAppWarning
 import dev.ankiracha.ui.components.Card
 import dev.ankiracha.ui.components.PrimaryButton
 import dev.ankiracha.ui.components.SecondaryButton
@@ -234,6 +235,8 @@ fun OnboardingScreen(onDone: () -> Unit, onOpenImport: () -> Unit) {
                 fontSize = 15.sp,
             )
         }
+
+        UnusedAppWarning()
 
         error?.let { Text(it, color = ErrorSuave, fontSize = 14.sp) }
 
