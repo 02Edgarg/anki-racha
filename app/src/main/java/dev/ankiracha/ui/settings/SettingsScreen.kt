@@ -59,6 +59,7 @@ import dev.ankiracha.isDebugBuild
 import dev.ankiracha.text.Plurals
 import dev.ankiracha.ui.AnkiIntents
 import dev.ankiracha.ui.StatusText
+import dev.ankiracha.ui.UnusedAppWarning
 import dev.ankiracha.ui.components.AppIcons
 import dev.ankiracha.ui.theme.Borde
 import dev.ankiracha.ui.theme.Ceniza
@@ -207,6 +208,7 @@ fun SettingsScreen(
                 }) { Text(problem.action + " ›", color = Hielo) }
             }
         }
+        UnusedAppWarning()
 
         // ---------- Día de Anki ----------
         SettingsGroup("Día de Anki") {

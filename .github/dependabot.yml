@@ -1,0 +1,20 @@
+# Dependabot abre un PR cuando sale una versión nueva; el CI lo prueba solo.
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # AndroidX, Compose y Kotlin suelen subir juntos: un solo PR por semana.
+      androidx:
+        patterns: ["androidx.*", "org.jetbrains.kotlin*", "com.google.devtools.ksp*", "com.android.*"]
+      pruebas:
+        patterns: ["junit*", "org.robolectric*", "app.cash.turbine*", "org.jetbrains.kotlinx*"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
