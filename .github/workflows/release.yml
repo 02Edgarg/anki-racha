@@ -86,7 +86,7 @@ jobs:
         run: rm -f anki-racha.jks keystore.properties
 
       - name: Borrador de versión
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: Anki Racha ${{ env.VERSION }}
           draft: true
